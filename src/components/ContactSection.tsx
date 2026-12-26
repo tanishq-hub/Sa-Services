@@ -106,7 +106,7 @@ export function ContactSection({
         </h2>
         <Reveal active={inView} delayMs={120} durationMs={600} y={10}>
           <p className="font-body text-body-sm md:text-body-md text-text-secondary mb-6 md:mb-8 max-w-xl">
-            Take the next step towards your financial goals with professional guidance from SA Service.
+            Take the next step towards your financial goals with professional guidance from SA Services.
           </p>
         </Reveal>
 
@@ -199,7 +199,7 @@ export function ContactSection({
                 className="mt-1 sm:mt-0 rounded border-border-subtle text-mint-deep accent-[#459F72]"
               />
               <span className="font-body text-body-sm text-text-secondary">
-                I consent to SA Service contacting me regarding this enquiry.
+                I consent to SA Services contacting me regarding this enquiry.
               </span>
             </label>
 
@@ -240,7 +240,7 @@ export function ContactSection({
           <div className="overflow-hidden rounded-2xl border border-border-subtle">
             <img
               src="/images/advisor-review.jpg"
-              alt="SA Service consultant"
+              alt="SA Services consultant"
               loading="lazy"
               className="w-full h-80 object-cover object-top grayscale contrast-110 block"
             />

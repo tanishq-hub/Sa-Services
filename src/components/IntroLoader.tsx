@@ -59,7 +59,7 @@ export function IntroLoader({ onComplete }: IntroLoaderProps) {
           >
             <BrandMark variant="on-light" size={32} />
             <span className="font-headline font-medium text-[26px] text-charcoal tracking-tight">
-              SA Service
+              SA Services
             </span>
           </div>
         </div>

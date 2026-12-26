@@ -117,7 +117,7 @@ export function ApplyPage() {
   return (
     <PageShell
       title="Loan & Service Application"
-      description="Submit a structured five-step financial consultancy application with SA Service and receive a tracking reference number."
+      description="Submit a structured five-step financial consultancy application with SA Services and receive a tracking reference number."
       eyebrow="Five-Step Application"
       heading="Submit Your Financial Application"
       subtitle="Complete each step cleanly. Reference numbers are issued only after secure server and MongoDB verification."
@@ -403,7 +403,7 @@ export function ApplyPage() {
                 className="mt-1 rounded border-border-subtle accent-[#459F72]"
               />
               <span className="font-body text-body-sm text-text-secondary">
-                I confirm the details above are accurate and consent to SA Service reviewing my
+                I confirm the details above are accurate and consent to SA Services reviewing my
                 consultancy request and contacting me regarding next steps.
               </span>
             </label>

@@ -203,7 +203,7 @@ export function FinancialJourneySection() {
         className="pointer-events-none select-none absolute inset-0 flex items-center justify-center overflow-hidden"
       >
         <span className="font-display text-[90px] sm:text-[140px] lg:text-[210px] font-normal tracking-tight text-charcoal opacity-[0.03] whitespace-nowrap">
-          SA SERVICE
+          SA SERVICES
         </span>
       </div>
 

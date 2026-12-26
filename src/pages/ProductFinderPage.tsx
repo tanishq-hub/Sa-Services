@@ -43,10 +43,10 @@ export function ProductFinderPage() {
   return (
     <PageShell
       title="Smart Financial Product Finder"
-      description="Rule-based questionnaire to match your objectives, employment profile, and horizon to relevant SA Service categories."
+      description="Rule-based questionnaire to match your objectives, employment profile, and horizon to relevant SA Services categories."
       eyebrow="Rule-Based Discovery"
       heading="Smart Financial Product Finder"
-      subtitle="Select your primary objective and profile to explore relevant SA Service consultancy segments."
+      subtitle="Select your primary objective and profile to explore relevant SA Services consultancy segments."
     >
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 bg-pure-white border border-border-subtle rounded-2xl p-6 md:p-8 space-y-6">
@@ -142,7 +142,7 @@ export function ProductFinderPage() {
           </div>
 
           <p className="font-body text-body-sm text-text-secondary bg-off-white border border-border-subtle rounded-lg p-3">
-            Disclaimer: Results identify relevant SA Service consultancy categories based on your
+            Disclaimer: Results identify relevant SA Services consultancy categories based on your
             selections and do not constitute regulated investment advice or guaranteed product
             recommendations.
           </p>

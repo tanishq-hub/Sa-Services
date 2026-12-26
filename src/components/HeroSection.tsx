@@ -69,7 +69,7 @@ export function HeroSection({ onOpenAssistant, introReady = true }: HeroSectionP
             className="hidden md:flex flex-col items-start text-left max-w-[300px] gap-4"
           >
             <p className="font-body text-body-md text-text-secondary">
-              SA Service provides comprehensive financial consultancy solutions, helping individuals
+              SA Services provides comprehensive financial consultancy solutions, helping individuals
               and businesses navigate their financial requirements with confidence.
             </p>
             <a
@@ -145,7 +145,7 @@ export function HeroSection({ onOpenAssistant, introReady = true }: HeroSectionP
         <div className="md:hidden mt-6 pt-5 border-t border-border-subtle flex flex-col items-center text-center gap-5">
           <div className="flex flex-col items-center gap-3 max-w-[300px]">
             <p className="font-body text-body-sm text-text-secondary">
-              SA Service provides comprehensive financial consultancy solutions, helping individuals
+              SA Services provides comprehensive financial consultancy solutions, helping individuals
               and businesses navigate their financial requirements with confidence.
             </p>
             <a

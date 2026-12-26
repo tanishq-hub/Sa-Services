@@ -157,7 +157,7 @@ export function Navbar() {
           <Link to="/" className="flex items-center gap-2.5 px-1 md:px-3 shrink-0 group">
             <BrandMark variant="on-dark" size={24} />
             <span className="font-headline font-medium text-title-md text-pure-white group-hover:text-mint-primary transition-colors duration-state-change tracking-tight">
-              SA Service
+              SA Services
             </span>
           </Link>
 

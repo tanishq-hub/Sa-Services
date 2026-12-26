@@ -288,6 +288,7 @@ html {
   overflow-x: auto;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  -webkit-overflow-scrolling: touch;
 }
 
 .marquee-viewport::-webkit-scrollbar {
@@ -297,25 +298,9 @@ html {
 .marquee-track {
   display: flex;
   width: max-content;
-  animation: sa-marquee 38s linear infinite;
-  will-change: transform;
-}
-
-.marquee-track.is-paused {
-  animation-play-state: paused;
-}
-
-@keyframes sa-marquee {
-  0% {
-    transform: translateX(0);
-  }
-  100% {
-    transform: translateX(-50%);
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .marquee-track,
   .sa-page-enter,
   .sa-step-enter,
   .sa-msg-enter {

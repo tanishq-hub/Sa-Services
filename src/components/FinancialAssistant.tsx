@@ -4,7 +4,7 @@ import { MessageSquare, RotateCcw, X } from 'lucide-react';
 import { CONTACT_INFO } from '../data/consultancy';
 
 const INITIAL_MESSAGE =
-  'Hello! Welcome to SA Service. Choose a topic below and I will direct you to the right financial tool or consultant.';
+  'Hello! Welcome to SA Services. Choose a topic below and I will direct you to the right financial tool or consultant.';
 
 interface QuickAction {
   label: string;
@@ -52,7 +52,7 @@ const QUICK_ACTIONS: QuickAction[] = [
   },
   {
     label: 'Connect on WhatsApp',
-    reply: 'Opening WhatsApp to connect directly with an SA Service consultant.',
+    reply: 'Opening WhatsApp to connect directly with an SA Services consultant.',
     externalUrl: CONTACT_INFO.whatsappUrl,
   },
 ];

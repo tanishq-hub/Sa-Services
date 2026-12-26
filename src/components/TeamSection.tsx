@@ -99,7 +99,7 @@ export function TeamSection({ members }: TeamSectionProps) {
               durationMs={600}
               className="font-body text-body-md text-text-secondary"
             >
-              Established in 2018, SA Service is built upon over 15 years of professional industry
+              Established in 2018, SA Services is built upon over 15 years of professional industry
               experience, bringing together financial knowledge, trusted guidance and comprehensive
               solutions to support lasting financial success.
             </AnimatedParagraph>

@@ -68,22 +68,22 @@ export const TEAM_MEMBERS: TeamMember[] = [
   {
     number: '01',
     name: 'Team Member 01',
-    photoAlt: 'SA Service team member 01 portrait',
+    photoAlt: 'SA Services team member 01 portrait',
   },
   {
     number: '02',
     name: 'Team Member 02',
-    photoAlt: 'SA Service team member 02 portrait',
+    photoAlt: 'SA Services team member 02 portrait',
   },
   {
     number: '03',
     name: 'Team Member 03',
-    photoAlt: 'SA Service team member 03 portrait',
+    photoAlt: 'SA Services team member 03 portrait',
   },
   {
     number: '04',
     name: 'Team Member 04',
-    photoAlt: 'SA Service team member 04 portrait',
+    photoAlt: 'SA Services team member 04 portrait',
   },
 ];
 
@@ -104,7 +104,7 @@ export const SERVICES: ServiceItem[] = [
     description:
       'Structured advisory on unsecured personal credit facilities, obligation consolidation, and flexible repayment tenures.',
     overview:
-      'SA Service helps salaried professionals and self-employed individuals evaluate personal credit options for medical needs, family milestones, education support, or debt consolidation without unnecessary friction.',
+      'SA Services helps salaried professionals and self-employed individuals evaluate personal credit options for medical needs, family milestones, education support, or debt consolidation without unnecessary friction.',
     eligibility: [
       'Salaried or self-employed applicant within standard institutional age criteria (typically 21–60 years).',
       'Stable monthly income and manageable existing EMI-to-income obligations.',
@@ -119,7 +119,7 @@ export const SERVICES: ServiceItem[] = [
     calculatorLabel: 'Personal Loan EMI Calculator',
     faqs: [
       {
-        question: 'How does SA Service help with Personal Loans?',
+        question: 'How does SA Services help with Personal Loans?',
         answer:
           'We evaluate your income profile and existing obligations first, then help you compare suitable lender structures and prepare complete documentation.',
       },
@@ -169,7 +169,7 @@ export const SERVICES: ServiceItem[] = [
     description:
       'End-to-end guidance for residential purchases, home construction, and existing housing facility balance transfers.',
     overview:
-      'From initial borrowing-capacity estimation to property legal/technical coordination and balance transfer assessments, SA Service simplifies long-tenure residential financing.',
+      'From initial borrowing-capacity estimation to property legal/technical coordination and balance transfer assessments, SA Services simplifies long-tenure residential financing.',
     eligibility: [
       'Salaried, professional, or self-employed applicants with verifiable repayment capacity.',
       'Co-applicant options available to strengthen combined household eligibility.',
@@ -318,7 +318,7 @@ export const SERVICES: ServiceItem[] = [
     calculatorLabel: 'Business Loan EMI Calculator',
     faqs: [
       {
-        question: 'Does SA Service coordinate multi-lender proposals?',
+        question: 'Does SA Services coordinate multi-lender proposals?',
         answer:
           'Yes, our corporate advisory desk assists with financial information memorandums and structured institution coordination.',
       },
@@ -367,7 +367,7 @@ export const WHY_CHOOSE_ITEMS: PillarItem[] = [
 
 export const FAQ_ITEMS: FaqItem[] = [
   {
-    question: 'What financial consultancy services does SA Service provide?',
+    question: 'What financial consultancy services does SA Services provide?',
     answer:
       'We advise across Personal Loans, Business Loans, Home Loans, Loan Against Property, Insurance Solutions, Investment Services, Taxation & Financial Planning, and Corporate Financial Consultancy.',
   },
@@ -389,14 +389,19 @@ export const FAQ_ITEMS: FaqItem[] = [
   {
     question: 'Are the financial calculators free to use?',
     answer:
-      'Yes. All 13 loan and investment calculators on SA Service run instantaneously for planning and comparison purposes.',
+      'Yes. All 13 loan and investment calculators on SA Services run instantaneously for planning and comparison purposes.',
   },
   {
     question: 'How can I track an existing application?',
     answer:
-      'Visit our Application Status Tracker and enter your SA Service reference number along with your registered mobile number or email address.',
+      'Visit our Application Status Tracker and enter your SA Services reference number along with your registered mobile number or email address.',
   },
 ];
+
+export interface InstitutionLogo {
+  name: string;
+  logoPath: string;
+}
 
 export const VERIFIED_BANKING_PARTNERS = [
   { name: 'HDFC Bank', code: 'HDFC' },
@@ -406,6 +411,59 @@ export const VERIFIED_BANKING_PARTNERS = [
   { name: 'Kotak Bank', code: 'KOTAK' },
   { name: 'IndusInd Bank', code: 'INDUSIND' },
   { name: 'YES BANK', code: 'YES' },
+];
+
+// Active verified Indian banking and financial institutions directory
+// (deduplicated; merged/discontinued entities such as Capital First, DHFL, HDFC Ltd.,
+// and retail Citibank India omitted; Indiabulls updated to Sammaan Capital).
+export const FINANCIAL_INSTITUTION_DIRECTORY: InstitutionLogo[] = [
+  { name: 'State Bank of India', logoPath: '/logos/sbi.svg' },
+  { name: 'HDFC Bank', logoPath: '/logos/hdfc-bank.svg' },
+  { name: 'ICICI Bank', logoPath: '/logos/icici-bank.svg' },
+  { name: 'Axis Bank', logoPath: '/logos/axis-bank.svg' },
+  { name: 'Kotak Mahindra Bank', logoPath: '/logos/kotak-mahindra-bank.svg' },
+  { name: 'IndusInd Bank', logoPath: '/logos/indusind-bank.svg' },
+  { name: 'YES BANK', logoPath: '/logos/yes-bank.svg' },
+  { name: 'Aadhar Housing Finance', logoPath: '/logos/aadhar-housing-finance.jpg' },
+  { name: 'Aavas Financiers', logoPath: '/logos/aavas-financiers.png' },
+  { name: 'Aditya Birla Finance', logoPath: '/logos/aditya-birla-finance.svg' },
+  { name: 'Aditya Birla Housing Finance', logoPath: '/logos/aditya-birla-housing-finance.svg' },
+  { name: 'Arka Fincap', logoPath: '/logos/arka-fincap.png' },
+  { name: 'ART Housing Finance', logoPath: '/logos/art-housing-finance.png' },
+  { name: 'AU Small Finance Bank', logoPath: '/logos/au-small-finance-bank.png' },
+  { name: 'Auxilo', logoPath: '/logos/auxilo.svg' },
+  { name: 'Avanse Financial Services', logoPath: '/logos/avanse-financial-services.svg' },
+  { name: 'Bajaj Finserv', logoPath: '/logos/bajaj-finserv.svg' },
+  { name: 'Bank of Baroda', logoPath: '/logos/bank-of-baroda.svg' },
+  { name: 'Bank of India', logoPath: '/logos/bank-of-india.png' },
+  { name: 'Bank of Maharashtra', logoPath: '/logos/bank-of-maharashtra.svg' },
+  { name: 'Bhanix Finance', logoPath: '/logos/bhanix-finance.png' },
+  { name: 'Canara Bank', logoPath: '/logos/canara-bank.svg' },
+  { name: 'Capri Global Capital', logoPath: '/logos/capri-global-capital.svg' },
+  { name: 'Cholamandalam Finance', logoPath: '/logos/cholamandalam-finance.svg' },
+  { name: 'Clix Capital', logoPath: '/logos/clix-capital.png' },
+  { name: 'Credila', logoPath: '/logos/credila.svg' },
+  { name: 'CreditSea', logoPath: '/logos/creditsea.svg' },
+  { name: 'DCB Bank', logoPath: '/logos/dcb-bank.svg' },
+  { name: 'SMEcorner', logoPath: '/logos/smecorner.png' },
+  { name: 'Edelweiss', logoPath: '/logos/edelweiss.svg' },
+  { name: 'Fi Money', logoPath: '/logos/fi-money.svg' },
+  { name: 'FatakPay', logoPath: '/logos/fatakpay.png' },
+  { name: 'Federal Bank', logoPath: '/logos/federal-bank.svg' },
+  { name: 'ftcash', logoPath: '/logos/ftcash.png' },
+  { name: 'Godrej Housing Finance', logoPath: '/logos/godrej-housing-finance.png' },
+  { name: 'HDFC Sales', logoPath: '/logos/hdfc-sales.svg' },
+  { name: 'Hero FinCorp', logoPath: '/logos/hero-fincorp.png' },
+  { name: 'Hero Housing Finance', logoPath: '/logos/hero-housing-finance.png' },
+  { name: 'Home First Finance', logoPath: '/logos/home-first-finance.svg' },
+  { name: 'HSBC', logoPath: '/logos/hsbc.svg' },
+  { name: 'IDBI Bank', logoPath: '/logos/idbi-bank.svg' },
+  { name: 'IDFC FIRST Bank', logoPath: '/logos/idfc-first-bank.svg' },
+  { name: 'IIFL Finance', logoPath: '/logos/iifl-finance.svg' },
+  { name: 'InCred', logoPath: '/logos/incred.jpg' },
+  { name: 'Sammaan Capital', logoPath: '/logos/sammaan-capital.png' },
+  { name: 'Indian Bank', logoPath: '/logos/indian-bank.png' },
+  { name: 'Indifi', logoPath: '/logos/indifi.png' },
 ];
 
 export const KNOWLEDGE_ARTICLES: KnowledgeArticle[] = [

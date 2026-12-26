@@ -71,7 +71,7 @@ export function CredibilityAndAbout() {
           <Reveal delayMs={200} durationMs={650} y={12} className="md:col-span-5 space-y-3">
             <p className="font-body text-body-sm md:text-body-md text-text-secondary">
               Established in 2018 and backed by over 15 years of professional industry experience,
-              SA Service brings together financial intelligence, specialised expertise and
+              SA Services brings together financial intelligence, specialised expertise and
               personalised solutions under one roof.
             </p>
             <p className="font-body text-body-sm md:text-body-md text-text-secondary">
@@ -89,7 +89,7 @@ export function CredibilityAndAbout() {
               <div className="overflow-hidden rounded-lg border border-border-subtle h-full relative">
                 <img
                   src="/images/about-workspace.jpg"
-                  alt="SA Service corporate consultancy workspace"
+                  alt="SA Services corporate consultancy workspace"
                   loading="lazy"
                   style={{
                     transform: `translate3d(0, ${parallaxOffset}px, 0) scale(1.04)`,

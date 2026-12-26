@@ -98,7 +98,7 @@ export function DocumentChecklistPage() {
           <div className="rounded-xl bg-mint-light/70 border border-mint-deep/25 p-4 flex gap-3 items-start">
             <ShieldAlert className="w-5 h-5 text-mint-deep shrink-0 mt-0.5" aria-hidden="true" />
             <p className="font-body text-body-sm text-charcoal">
-              <strong>Security Notice:</strong> SA Service never collects Aadhaar numbers, PAN
+              <strong>Security Notice:</strong> SA Services never collects Aadhaar numbers, PAN
               numbers, net-banking credentials, or OTPs on public website forms.
             </p>
           </div>

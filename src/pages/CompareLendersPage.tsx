@@ -86,7 +86,7 @@ export function CompareLendersPage() {
   return (
     <PageShell
       title="Bank Loan Comparison"
-      description="Compare verified lender offers managed in the SA Service database, or review our verified banking partners."
+      description="Compare verified lender offers managed in the SA Services database, or review our banking and financial institution directory."
       eyebrow="Verified Lender Comparison"
       heading="Bank Loan Comparison"
       subtitle="Compare verified lender terms side-by-side based on your borrowing amount and preferred tenure."

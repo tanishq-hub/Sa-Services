@@ -54,7 +54,7 @@ export function AdminDashboardPage() {
   });
 
   useEffect(() => {
-    document.title = 'Admin Dashboard | SA Service';
+    document.title = 'Admin Dashboard | SA Services';
     fetch('/api/admin/me')
       .then((res) => (res.ok ? res.json() : null))
       .then((data) => {
@@ -163,7 +163,7 @@ export function AdminDashboardPage() {
               <Lock className="w-5 h-5" />
             </div>
             <div>
-              <h1 className="font-headline text-title-lg text-charcoal">SA Service Staff Portal</h1>
+              <h1 className="font-headline text-title-lg text-charcoal">SA Services Staff Portal</h1>
               <p className="font-body text-body-sm text-text-secondary">
                 Protected administrative console
               </p>
@@ -210,7 +210,7 @@ export function AdminDashboardPage() {
       <header className="bg-charcoal text-pure-white px-6 py-4">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
           <div>
-            <span className="font-headline text-title-lg">SA Service Admin</span>
+            <span className="font-headline text-title-lg">SA Services Admin</span>
             <span className="ml-3 font-body text-body-sm text-mint-primary">{user.email}</span>
           </div>
           <button

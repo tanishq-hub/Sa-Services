@@ -56,7 +56,7 @@ function HomePage({
   const location = useLocation();
 
   useEffect(() => {
-    document.title = 'SA Service — Financial Consultancy | Established in 2018';
+    document.title = 'SA Services — Financial Consultancy | Established in 2018';
     if (location.hash) {
       const id = location.hash.replace('#', '');
       const el = document.getElementById(id);
@@ -128,7 +128,7 @@ export function App() {
       <Suspense
         fallback={
           <div className="min-h-screen bg-off-white flex items-center justify-center font-body text-text-secondary">
-            Loading SA Service...
+            Loading SA Services...
           </div>
         }
       >

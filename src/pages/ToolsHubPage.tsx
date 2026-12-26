@@ -476,7 +476,7 @@ export function ToolsHubPage() {
   return (
     <PageShell
       title="Financial Calculator Hub"
-      description="Explore 13 interactive loan and investment calculators from SA Service with Indian currency formatting and transparent breakdowns."
+      description="Explore 13 interactive loan and investment calculators from SA Services with Indian currency formatting and transparent breakdowns."
       eyebrow="13 Interactive Financial Tools"
       heading="Financial Calculator Hub"
       subtitle="Model loan EMIs, eligibility, prepayments, balance transfers, and investment returns with transparent assumptions."

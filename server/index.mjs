@@ -185,7 +185,7 @@ app.post('/api/applications', requireDb, async (req, res) => {
     timeline: [
       {
         status: 'Enquiry Received',
-        note: 'Application logged securely in SA Service consultancy queue.',
+        note: 'Application logged securely in SA Services consultancy queue.',
         updatedAt: new Date(),
       },
     ],
@@ -449,11 +449,11 @@ async function seedAdminAccount() {
   if (!existing) {
     await AdminUser.create({
       email: adminEmail.toLowerCase(),
-      name: process.env.ADMIN_NAME || 'SA Service Admin',
+      name: process.env.ADMIN_NAME || 'SA Services Admin',
       role: 'admin',
       passwordHash: hashPassword(adminPassword),
     });
-    console.log(`[SA Service API] Seeded admin account for ${adminEmail}`);
+    console.log(`[SA Services API] Seeded admin account for ${adminEmail}`);
   }
 }
 
@@ -461,7 +461,7 @@ async function start() {
   await connectToMongo();
   await seedAdminAccount();
   app.listen(PORT, () => {
-    console.log(`[SA Service API] Listening on http://localhost:${PORT}`);
+    console.log(`[SA Services API] Listening on http://localhost:${PORT}`);
   });
 }
 

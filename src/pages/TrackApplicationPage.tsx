@@ -71,7 +71,7 @@ export function TrackApplicationPage() {
   return (
     <PageShell
       title="Application Status Tracker"
-      description="Track your SA Service consultancy application securely using your reference number and verified contact details."
+      description="Track your SA Services consultancy application securely using your reference number and verified contact details."
       eyebrow="Live Status Verification"
       heading="Application Status Tracker"
       subtitle="Enter your application reference number along with your registered mobile number or email address."

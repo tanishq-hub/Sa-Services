@@ -92,7 +92,7 @@ export function ServicesSection({ selectedService, onSelectService }: ServicesSe
             <div className="overflow-hidden rounded-lg border border-border-subtle">
               <img
                 src="/images/services-advisory.jpg"
-                alt="SA Service advisory environment"
+                alt="SA Services advisory environment"
                 loading="lazy"
                 className="w-full h-44 object-cover grayscale contrast-110 hover:scale-[1.03] transition-transform duration-500 sa-ease block"
               />

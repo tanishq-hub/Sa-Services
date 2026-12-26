@@ -47,7 +47,7 @@ function StaticRobotFallback() {
       viewBox="0 0 240 260"
       className="w-full h-full p-4"
       role="img"
-      aria-label="SA Service Financial Assistant Robot"
+      aria-label="SA Services Financial Assistant Robot"
     >
       <ellipse cx="120" cy="236" rx="56" ry="12" fill="rgba(33,33,33,0.1)" />
       <rect x="76" y="136" width="88" height="72" rx="22" fill="#F5F5F5" stroke="#E1E1E1" strokeWidth="2" />
@@ -471,7 +471,7 @@ export function RobotHeroCanvas({ heroRef, onRobotClick }: RobotHeroCanvasProps)
       <button
         type="button"
         onClick={onRobotClick}
-        aria-label="SA Service financial assistant robot — click to open chat"
+        aria-label="SA Services financial assistant robot — click to open chat"
         className="w-64 sm:w-72 md:w-[330px] lg:w-[345px] h-[270px] sm:h-[300px] md:h-[345px] lg:h-[365px] cursor-pointer focus:outline-none focus-visible:ring-2 focus-visible:ring-mint-deep rounded-2xl"
       >
         <StaticRobotFallback />
@@ -484,7 +484,7 @@ export function RobotHeroCanvas({ heroRef, onRobotClick }: RobotHeroCanvasProps)
       ref={containerRef}
       role="button"
       tabIndex={0}
-      aria-label="Interactive 3D SA Service financial assistant robot — click to open chat"
+      aria-label="Interactive 3D SA Services financial assistant robot — click to open chat"
       title="Click to speak with SA Financial Assistant"
       onKeyDown={handleKeyDown}
       className={`w-64 sm:w-72 md:w-[330px] lg:w-[345px] h-[270px] sm:h-[300px] md:h-[345px] lg:h-[365px] select-none focus:outline-none focus-visible:ring-2 focus-visible:ring-mint-deep rounded-2xl ${

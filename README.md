@@ -1,8 +1,8 @@
-# SA Service — Financial Consultancy Platform
+# SA Services — Financial Consultancy Platform
 
 **One Platform. Every Financial Solution.**
 
-SA Service is a full-stack financial consultancy web platform established in **2018** and backed by **15+ years** of professional industry experience. Built with React 19, TypeScript, Tailwind CSS v4, Three.js, and an Express + MongoDB backend, it brings together interactive 3D hero storytelling, financial calculators, eligibility estimation, lender comparison, application submission and tracking, educational guides, and a role-based staff admin portal.
+SA Services is a full-stack financial consultancy web platform established in **2018** and backed by **15+ years** of professional industry experience. Built with React 19, TypeScript, Tailwind CSS v4, Three.js, and an Express + MongoDB backend, it brings together interactive 3D hero storytelling, financial calculators, eligibility estimation, lender comparison, application submission and tracking, educational guides, and a role-based staff admin portal.
 
 ---
 
@@ -105,7 +105,7 @@ MONGODB_URI=mongodb://127.0.0.1:27017/sa_service
 PORT=5050
 SESSION_SECRET=replace-with-strong-random-secret
 ADMIN_EMAIL=admin@saservice.in
-ADMIN_NAME=SA Service Administrator
+ADMIN_NAME=SA Services Administrator
 ADMIN_PASSWORD=replace-with-strong-admin-password
 ```
 

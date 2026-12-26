@@ -80,7 +80,7 @@ export function ServiceDetailPage() {
               Ready to Explore {service.label}?
             </h3>
             <p className="font-body text-body-sm text-pure-white/80">
-              Estimate your numbers first or submit an application request with an SA Service
+              Estimate your numbers first or submit an application request with an SA Services
               consultant.
             </p>
             <div className="space-y-2.5 pt-1">

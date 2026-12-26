@@ -40,7 +40,7 @@ export function TrustAndFaqSection() {
       {/* 20 / Why Choose SA Service */}
       <section ref={whyRef} className="py-12 md:py-16 border-b border-border-subtle">
         <h2 className="font-headline font-medium text-headline-lg text-charcoal mb-8 md:mb-10">
-          <MaskedLine active={whyInView}>Why Choose SA Service</MaskedLine>
+          <MaskedLine active={whyInView}>Why Choose SA Services</MaskedLine>
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
           {WHY_CHOOSE_ITEMS.map((item, idx) => (

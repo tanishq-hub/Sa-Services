@@ -20,7 +20,7 @@ export function PageShell({
   children,
 }: PageShellProps) {
   useEffect(() => {
-    document.title = `${title} | SA Service`;
+    document.title = `${title} | SA Services`;
     const metaDesc = document.querySelector('meta[name="description"]');
     if (metaDesc) {
       metaDesc.setAttribute('content', description);
