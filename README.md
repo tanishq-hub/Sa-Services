@@ -98,16 +98,7 @@ npm install
 ```
 
 ### 2. Configure Environment Variables
-Copy [server/.env.example](server/.env.example) to `.env` in the repository root and fill in your values:
-
-```env
-MONGODB_URI=mongodb://127.0.0.1:27017/sa_service
-PORT=5050
-SESSION_SECRET=replace-with-strong-random-secret
-ADMIN_EMAIL=admin@saservice.in
-ADMIN_NAME=SA Services Administrator
-ADMIN_PASSWORD=replace-with-strong-admin-password
-```
+Copy [server/.env.example](server/.env.example) to `.env` in the repository root and fill in your values.
 
 > Do not commit `.env` or real credentials to version control.
 
