@@ -1,11 +1,14 @@
 import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, Calculator, CheckCircle2, FileText } from 'lucide-react';
 import { PageShell } from '../components/PageShell';
+import { QuickEnquiryForm } from '../components/QuickEnquiryForm';
 import { SERVICES } from '../data/consultancy';
+import { getServiceCategoryAndSource } from '../utils/enquiryClient';
 
 export function ServiceDetailPage() {
   const { slug } = useParams<{ slug: string }>();
   const service = SERVICES.find((s) => s.slug === slug) ?? SERVICES[0];
+  const { source } = getServiceCategoryAndSource(service.slug);
 
   return (
     <PageShell
@@ -72,6 +75,13 @@ export function ServiceDetailPage() {
               ))}
             </div>
           </section>
+
+          <QuickEnquiryForm
+            defaultService={service.value}
+            enquirySource={source}
+            heading={`Enquire About ${service.label}`}
+            subtitle="Submit your requirement directly and our team will assist you with personalised guidance."
+          />
         </div>
 
         <aside className="lg:col-span-4 space-y-5">
@@ -85,7 +95,7 @@ export function ServiceDetailPage() {
             </p>
             <div className="space-y-2.5 pt-1">
               <Link
-                to={`/apply?service=${encodeURIComponent(service.value)}`}
+                to={`/apply?service=${encodeURIComponent(service.value)}&source=${encodeURIComponent(source)}`}
                 className="w-full rounded-full bg-mint-primary hover:bg-mint-deep hover:text-pure-white text-charcoal px-5 py-3 font-body text-label-lg font-medium inline-flex items-center justify-center gap-2 transition-colors"
               >
                 <span>Enquire / Apply Now</span>

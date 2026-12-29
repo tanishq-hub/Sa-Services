@@ -10,8 +10,7 @@ const FINANCIAL_TOOL_LINKS = [
   { to: '/compare', label: 'Bank Loan Comparison' },
   { to: '/finder', label: 'Smart Product Finder' },
   { to: '/documents', label: 'Document Checklist' },
-  { to: '/apply', label: 'Apply for Loan / Service' },
-  { to: '/track', label: 'Track Application' },
+  { to: '/apply', label: 'Apply / Enquire Online' },
   { to: '/knowledge', label: 'Knowledge Centre' },
 ];
 

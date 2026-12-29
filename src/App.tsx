@@ -37,12 +37,6 @@ const KnowledgeCentrePage = lazy(() =>
 const ApplyPage = lazy(() =>
   import('./pages/ApplyPage').then((m) => ({ default: m.ApplyPage })),
 );
-const TrackApplicationPage = lazy(() =>
-  import('./pages/TrackApplicationPage').then((m) => ({ default: m.TrackApplicationPage })),
-);
-const AdminDashboardPage = lazy(() =>
-  import('./pages/AdminDashboardPage').then((m) => ({ default: m.AdminDashboardPage })),
-);
 
 function HomePage({
   onOpenAssistant,
@@ -115,7 +109,6 @@ export function App() {
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [introReady, setIntroReady] = useState(false);
   const location = useLocation();
-  const isAdminRoute = location.pathname.startsWith('/admin');
 
   const handleIntroComplete = useCallback(() => {
     setIntroReady(true);
@@ -147,10 +140,8 @@ export function App() {
             <Route path="/finder" element={<ProductFinderPage />} />
             <Route path="/documents" element={<DocumentChecklistPage />} />
             <Route path="/apply" element={<ApplyPage />} />
-            <Route path="/track" element={<TrackApplicationPage />} />
             <Route path="/knowledge" element={<KnowledgeCentrePage />} />
             <Route path="/knowledge/:slug" element={<KnowledgeCentrePage />} />
-            <Route path="/admin" element={<AdminDashboardPage />} />
             <Route
               path="*"
               element={
@@ -161,9 +152,7 @@ export function App() {
         </div>
       </Suspense>
 
-      {!isAdminRoute && (
-        <FinancialAssistant open={assistantOpen} onOpenChange={setAssistantOpen} />
-      )}
+      <FinancialAssistant open={assistantOpen} onOpenChange={setAssistantOpen} />
     </>
   );
 }

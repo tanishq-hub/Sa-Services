@@ -1,7 +1,13 @@
-import { useState } from 'react';
+import { type FormEvent, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { MessageSquare, RotateCcw, X } from 'lucide-react';
-import { CONTACT_INFO } from '../data/consultancy';
+import { CONTACT_INFO, SERVICES } from '../data/consultancy';
+import {
+  containsSensitivePII,
+  createIdempotencyKey,
+  getServiceCategoryAndSource,
+  submitEnquiry,
+} from '../utils/enquiryClient';
 
 const INITIAL_MESSAGE =
   'Hello! Welcome to SA Services. Choose a topic below and I will direct you to the right financial tool or consultant.';
@@ -11,7 +17,7 @@ interface QuickAction {
   reply: string;
   route?: string;
   externalUrl?: string;
-  anchorId?: string;
+  openEnquiryForm?: boolean;
 }
 
 const QUICK_ACTIONS: QuickAction[] = [
@@ -27,7 +33,7 @@ const QUICK_ACTIONS: QuickAction[] = [
   },
   {
     label: 'Compare Loans',
-    reply: 'Opening our Verified Bank Loan Comparison interface.',
+    reply: 'Opening our Banking & Financial Institutions Comparison.',
     route: '/compare',
   },
   {
@@ -41,14 +47,14 @@ const QUICK_ACTIONS: QuickAction[] = [
     route: '/finder',
   },
   {
-    label: 'Track Application',
-    reply: 'Opening the Application Status Tracker.',
-    route: '/track',
+    label: 'Submit Enquiry',
+    reply: 'Please fill out your details below so our team can assist you.',
+    openEnquiryForm: true,
   },
   {
     label: 'Request Callback',
-    reply: `Taking you to our consultation request form — or call ${CONTACT_INFO.phone}.`,
-    anchorId: 'contact',
+    reply: `Please share your details below to schedule a callback — or call ${CONTACT_INFO.phone}.`,
+    openEnquiryForm: true,
   },
   {
     label: 'Connect on WhatsApp',
@@ -65,6 +71,18 @@ interface FinancialAssistantProps {
 export function FinancialAssistant({ open: controlledOpen, onOpenChange }: FinancialAssistantProps) {
   const [internalOpen, setInternalOpen] = useState(false);
   const [messages, setMessages] = useState<string[]>([INITIAL_MESSAGE]);
+  const [showEnquiryForm, setShowEnquiryForm] = useState(false);
+
+  const [fullName, setFullName] = useState('');
+  const [mobile, setMobile] = useState('');
+  const [email, setEmail] = useState('');
+  const [selectedService, setSelectedService] = useState(SERVICES[0].value);
+  const [enquiryMessage, setEnquiryMessage] = useState('');
+  const [consent, setConsent] = useState(false);
+  const [idempotencyKey, setIdempotencyKey] = useState(() => createIdempotencyKey());
+  const [submitting, setSubmitting] = useState(false);
+  const [formError, setFormError] = useState('');
+
   const navigate = useNavigate();
 
   const isOpen = controlledOpen ?? internalOpen;
@@ -80,6 +98,12 @@ export function FinancialAssistant({ open: controlledOpen, onOpenChange }: Finan
   function handleAction(action: QuickAction) {
     setMessages((prev) => [...prev, action.reply]);
 
+    if (action.openEnquiryForm) {
+      setShowEnquiryForm(true);
+      setFormError('');
+      return;
+    }
+
     if (action.externalUrl) {
       window.open(action.externalUrl, '_blank', 'noopener,noreferrer');
       return;
@@ -88,18 +112,62 @@ export function FinancialAssistant({ open: controlledOpen, onOpenChange }: Finan
     if (action.route) {
       setOpen(false);
       navigate(action.route);
+    }
+  }
+
+  async function handleChatEnquirySubmit(e: FormEvent<HTMLFormElement>) {
+    e.preventDefault();
+    setFormError('');
+
+    const name = fullName.trim();
+    const phone = mobile.trim();
+    const mail = email.trim();
+
+    if (!name || phone.replace(/\D/g, '').length < 10 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) {
+      setFormError('Enter your name, 10-digit mobile number, and valid email.');
+      return;
+    }
+    if (!consent) {
+      setFormError('Please confirm consent before submitting.');
+      return;
+    }
+    if (containsSensitivePII(enquiryMessage)) {
+      setFormError('Do not enter Aadhaar, PAN, or banking credentials.');
       return;
     }
 
-    if (action.anchorId) {
-      setOpen(false);
-      const target = document.getElementById(action.anchorId);
-      if (target) {
-        target.scrollIntoView({ behavior: 'smooth' });
-      } else {
-        navigate(`/#${action.anchorId}`);
-      }
+    const meta = getServiceCategoryAndSource(selectedService);
+
+    setSubmitting(true);
+    const result = await submitEnquiry({
+      fullName: name,
+      mobile: phone,
+      email: mail,
+      serviceCategory: meta.category,
+      selectedService,
+      enquiryMessage: enquiryMessage.trim(),
+      enquirySource: 'SA Financial Assistant',
+      consent: true,
+      idempotencyKey,
+    });
+    setSubmitting(false);
+
+    if (!result.ok) {
+      setFormError(result.error);
+      return;
     }
+
+    setMessages((prev) => [
+      ...prev,
+      `Thank you for connecting with SA Services. Your enquiry has been received successfully. Your Enquiry Reference: ${result.enquiryId}`,
+    ]);
+    setShowEnquiryForm(false);
+    setFullName('');
+    setMobile('');
+    setEmail('');
+    setEnquiryMessage('');
+    setConsent(false);
+    setIdempotencyKey(createIdempotencyKey());
   }
 
   return (
@@ -125,7 +193,11 @@ export function FinancialAssistant({ open: controlledOpen, onOpenChange }: Finan
               type="button"
               tabIndex={isOpen ? 0 : -1}
               aria-label="Restart conversation"
-              onClick={() => setMessages([INITIAL_MESSAGE])}
+              onClick={() => {
+                setMessages([INITIAL_MESSAGE]);
+                setShowEnquiryForm(false);
+                setFormError('');
+              }}
               className="p-1 rounded hover:bg-pure-white/10 text-pure-white cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
@@ -142,7 +214,7 @@ export function FinancialAssistant({ open: controlledOpen, onOpenChange }: Finan
           </div>
         </div>
 
-        <div className="p-3.5 space-y-2 max-h-48 overflow-y-auto bg-off-white">
+        <div className="p-3.5 space-y-2 max-h-56 overflow-y-auto bg-off-white">
           {messages.map((msg, idx) => (
             <div
               key={`${idx}-${msg.slice(0, 12)}`}
@@ -151,6 +223,87 @@ export function FinancialAssistant({ open: controlledOpen, onOpenChange }: Finan
               {msg}
             </div>
           ))}
+
+          {showEnquiryForm && (
+            <form
+              onSubmit={handleChatEnquirySubmit}
+              noValidate
+              className="sa-msg-enter bg-pure-white border border-border-subtle rounded-xl p-3 space-y-2"
+            >
+              <input
+                type="text"
+                placeholder="Full Name *"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                className="w-full rounded-md border border-border-subtle bg-off-white px-2.5 py-1.5 font-body text-[12px] text-charcoal"
+              />
+              <input
+                type="tel"
+                placeholder="Mobile Number *"
+                value={mobile}
+                onChange={(e) => setMobile(e.target.value)}
+                className="w-full rounded-md border border-border-subtle bg-off-white px-2.5 py-1.5 font-body text-[12px] text-charcoal"
+              />
+              <input
+                type="email"
+                placeholder="Email Address *"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                className="w-full rounded-md border border-border-subtle bg-off-white px-2.5 py-1.5 font-body text-[12px] text-charcoal"
+              />
+              <select
+                value={selectedService}
+                onChange={(e) => setSelectedService(e.target.value)}
+                className="w-full rounded-md border border-border-subtle bg-off-white px-2.5 py-1.5 font-body text-[12px] text-charcoal"
+              >
+                {SERVICES.map((s) => (
+                  <option key={s.id} value={s.value}>
+                    {s.value}
+                  </option>
+                ))}
+              </select>
+              <input
+                type="text"
+                placeholder="Brief requirement (optional)"
+                value={enquiryMessage}
+                onChange={(e) => setEnquiryMessage(e.target.value)}
+                className="w-full rounded-md border border-border-subtle bg-off-white px-2.5 py-1.5 font-body text-[12px] text-charcoal"
+              />
+              <label className="flex items-start gap-1.5 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={consent}
+                  onChange={(e) => setConsent(e.target.checked)}
+                  className="mt-0.5 rounded border-border-subtle accent-[#459F72]"
+                />
+                <span className="font-body text-[11px] text-text-secondary">
+                  I consent to SA Services contacting me.
+                </span>
+              </label>
+              {formError && (
+                <p role="alert" className="font-body text-[11px] text-red-700">
+                  {formError}
+                </p>
+              )}
+              <div className="flex gap-2">
+                <button
+                  type="submit"
+                  disabled={submitting}
+                  className="flex-1 rounded-full bg-charcoal text-pure-white py-1.5 font-body text-[11px] disabled:opacity-60 cursor-pointer"
+                >
+                  {submitting ? 'Sending...' : 'Send Enquiry'}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setShowEnquiryForm(false)}
+                  className="rounded-full border border-border-subtle px-3 py-1.5 font-body text-[11px] text-text-secondary cursor-pointer"
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          )}
+
           <p className="font-body text-[11px] text-text-secondary px-1">
             Note: Do not share Aadhaar, PAN, or bank credentials here.
           </p>

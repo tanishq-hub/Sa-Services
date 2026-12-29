@@ -1,8 +1,8 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, Calculator } from 'lucide-react';
 import { PageShell } from '../components/PageShell';
-import { KNOWLEDGE_ARTICLES, type KnowledgeArticle } from '../data/consultancy';
+import { KNOWLEDGE_ARTICLES } from '../data/consultancy';
 
 const CATEGORIES = [
   'All',
@@ -18,25 +18,7 @@ const CATEGORIES = [
 export function KnowledgeCentrePage() {
   const { slug } = useParams<{ slug?: string }>();
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
-  const [articles, setArticles] = useState<KnowledgeArticle[]>(KNOWLEDGE_ARTICLES);
-
-  useEffect(() => {
-    let active = true;
-    fetch('/api/articles')
-      .then((res) => (res.ok ? res.json() : null))
-      .then((data) => {
-        if (!active || !data || !Array.isArray(data.articles) || data.articles.length === 0) {
-          return;
-        }
-        setArticles(data.articles);
-      })
-      .catch(() => {
-        // Fallback silently to bundled editorial articles when API is offline
-      });
-    return () => {
-      active = false;
-    };
-  }, []);
+  const articles = KNOWLEDGE_ARTICLES;
 
   if (slug) {
     const article = articles.find((a) => a.slug === slug) ?? articles[0];

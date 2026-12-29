@@ -1,3 +1,5 @@
+import member02Portrait from '../../Team Images/CA Santosh Kumar Yadav.png';
+
 export interface ServiceFaq {
   question: string;
   answer: string;
@@ -58,32 +60,45 @@ export interface FutureIntegrationSpec {
 }
 
 export interface TeamMember {
-  number: '01' | '02' | '03' | '04';
+  id: string;
   name: string;
+  designation?: 'Director' | 'Chartered Accountant';
   photoUrl?: string;
   photoAlt: string;
+  biography: string;
 }
 
 export const TEAM_MEMBERS: TeamMember[] = [
   {
-    number: '01',
-    name: 'Team Member 01',
-    photoAlt: 'SA Services team member 01 portrait',
+    id: 'director',
+    name: 'SA Services Leadership',
+    designation: 'Director',
+    photoAlt: 'SA Services Director portrait',
+    biography:
+      'Directs client advisory strategy and institutional coordination at SA Services, drawing on over 15 years of financial industry experience across retail, property, and corporate solutions. Focused on clarity, transparent documentation readiness, and enduring client relationships, every engagement aligns borrowing capacity, business cash flows, and multi-segment financial planning under one dedicated consultancy roof.',
   },
   {
-    number: '02',
-    name: 'Team Member 02',
-    photoAlt: 'SA Services team member 02 portrait',
+    id: 'chartered-accountant',
+    name: 'CA Suresh Kumar Yadav',
+    designation: 'Chartered Accountant',
+    photoUrl: member02Portrait,
+    photoAlt: 'CA Suresh Kumar Yadav portrait',
+    biography:
+      'With 20+ years of professional experience in taxation, accounting, and financial structuring, CA Suresh Kumar Yadav leads taxation, accounting, and financial advisory guidance at SA Services. Supporting individuals, professionals, and growing enterprises across direct taxation, audited financial reporting, and institutional credit assessment preparation, his approach translates complex regulatory and balance-sheet considerations into clear, compliant, and actionable financial decisions.',
   },
   {
-    number: '03',
-    name: 'Team Member 03',
-    photoAlt: 'SA Services team member 03 portrait',
+    id: 'advisory-credit',
+    name: 'SA Services Credit Advisory',
+    photoAlt: 'SA Services credit advisory team portrait',
+    biography:
+      'Supports SA Services residential and commercial credit advisory workflows across home loans, loans against property, and balance transfer evaluations. Working closely with applicants from preliminary eligibility estimation through lender documentation and coordination, the focus remains on simplifying institutional criteria, keeping processing organised, and ensuring clients understand terms clearly at every step.',
   },
   {
-    number: '04',
-    name: 'Team Member 04',
-    photoAlt: 'SA Services team member 04 portrait',
+    id: 'advisory-planning',
+    name: 'SA Services Advisory Desk',
+    photoAlt: 'SA Services advisory desk portrait',
+    biography:
+      'Supports SA Services personalised financial planning, protection, and investment consultancy initiatives for individuals and families. By reviewing existing obligations alongside long-term liquidity and protection goals, each client recommendation is structured around transparent calculations, disciplined risk awareness, and steady follow-through under one comprehensive financial consultancy framework.',
   },
 ];
 
@@ -382,9 +397,9 @@ export const FAQ_ITEMS: FaqItem[] = [
       'Standard identity/address verification, income or financial statements, and property or business records depending on the selected segment. Never submit Aadhaar, PAN, or bank passwords on public forms.',
   },
   {
-    question: 'How does the four-step application process work?',
+    question: 'How does the enquiry and consultation process work?',
     answer:
-      'Estimate eligibility, compare options with a consultant, submit your application to receive a unique reference number, and track your status live on our Application Tracker.',
+      'Estimate eligibility or explore services, submit your enquiry to receive a unique Enquiry ID (such as SA-202612-0001), and our consultancy team will contact you to guide documentation and next steps.',
   },
   {
     question: 'Are the financial calculators free to use?',
@@ -392,9 +407,9 @@ export const FAQ_ITEMS: FaqItem[] = [
       'Yes. All 13 loan and investment calculators on SA Services run instantaneously for planning and comparison purposes.',
   },
   {
-    question: 'How can I track an existing application?',
+    question: 'How can I follow up on a submitted enquiry?',
     answer:
-      'Visit our Application Status Tracker and enter your SA Services reference number along with your registered mobile number or email address.',
+      'Keep your Enquiry ID (for example SA-202612-0001) handy when calling or messaging our consultancy desk so our team can assist you promptly.',
   },
 ];
 
@@ -636,7 +651,7 @@ export const FUTURE_INTEGRATIONS: FutureIntegrationSpec[] = [
     title: 'Live Lender Rate Feeds',
     description: 'Real-time institutional rate & eligibility sync from banking partners.',
     status: 'planned',
-    complianceNote: 'Currently managed via verified Admin records in MongoDB.',
+    complianceNote: 'Inactive until verified banking partner APIs are integrated.',
   },
   {
     id: 'mutual-funds',
@@ -650,7 +665,7 @@ export const FUTURE_INTEGRATIONS: FutureIntegrationSpec[] = [
     title: 'Customer Account Dashboard',
     description: 'Authenticated client portal for saved calculations and application documents.',
     status: 'planned',
-    complianceNote: 'Public Application Status Tracker is currently active at /track.',
+    complianceNote: 'Direct enquiries and consultation requests are open without login.',
   },
 ];
 

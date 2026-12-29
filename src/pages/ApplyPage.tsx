@@ -2,12 +2,19 @@ import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2, ShieldAlert } from 'lucide-react';
 import { PageShell } from '../components/PageShell';
-import { CONTACT_INFO, SERVICES } from '../data/consultancy';
+import { SERVICES } from '../data/consultancy';
+import {
+  containsSensitivePII,
+  createIdempotencyKey,
+  getServiceCategoryAndSource,
+  submitEnquiry,
+} from '../utils/enquiryClient';
 import { formatINR } from '../utils/finance';
 
 export function ApplyPage() {
   const [searchParams] = useSearchParams();
   const initialService = searchParams.get('service') || SERVICES[0].value;
+  const sourceParam = searchParams.get('source') || '';
 
   const [step, setStep] = useState(1);
   const [service, setService] = useState(
@@ -25,18 +32,22 @@ export function ApplyPage() {
   const [mobile, setMobile] = useState('');
   const [email, setEmail] = useState('');
   const [consentAccepted, setConsentAccepted] = useState(false);
+  const [honeypot] = useState('');
+  const [idempotencyKey, setIdempotencyKey] = useState(() => createIdempotencyKey());
 
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
   const [confirmedRef, setConfirmedRef] = useState<{
     referenceNumber: string;
-    status: string;
   } | null>(null);
 
   function validateStep(currentStep: number): string {
     if (currentStep === 2) {
       if (amount < 10000 || tenureYears < 1 || !city.trim()) {
         return 'Please enter a valid amount, tenure, and city.';
+      }
+      if (containsSensitivePII(notes) || containsSensitivePII(city)) {
+        return 'Please do not include Aadhaar, PAN, or banking credentials in notes.';
       }
     }
     if (currentStep === 3) {
@@ -64,54 +75,60 @@ export function ApplyPage() {
       setErrorMessage('Please confirm consent before submitting your application.');
       return;
     }
+    if (containsSensitivePII(notes) || containsSensitivePII(city)) {
+      setErrorMessage('Please do not include Aadhaar, PAN, or banking credentials.');
+      return;
+    }
+
+    const meta = getServiceCategoryAndSource(service);
+    const enquirySummary = [
+      `Indicative Amount: ${formatINR(amount)}`,
+      `Tenure: ${tenureYears} Years`,
+      notes.trim() ? `Notes: ${notes.trim()}` : '',
+    ]
+      .filter(Boolean)
+      .join(' | ');
+
     setErrorMessage('');
     setSubmitting(true);
 
-    try {
-      const response = await fetch('/api/applications', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          service,
-          requirements: {
-            amount,
-            tenureYears,
-            employmentType,
-            city: city.trim(),
-            notes: notes.trim(),
-          },
-          contact: {
-            fullName: fullName.trim(),
-            mobile: mobile.trim(),
-            email: email.trim(),
-          },
-          consent: {
-            accepted: true,
-          },
-        }),
-      });
+    const result = await submitEnquiry({
+      fullName: fullName.trim(),
+      mobile: mobile.trim(),
+      email: email.trim(),
+      city: city.trim(),
+      serviceCategory: meta.category,
+      selectedService: service,
+      customerType:
+        employmentType === 'salaried'
+          ? 'Salaried'
+          : employmentType === 'self-employed'
+            ? 'Self-Employed'
+            : 'Business',
+      enquiryMessage: enquirySummary,
+      enquirySource: sourceParam || meta.source,
+      consent: true,
+      idempotencyKey,
+      companyWebsite: honeypot,
+    });
 
-      const data = await response.json();
-      if (!response.ok) {
-        setErrorMessage(
-          data.error ||
-            `Application could not be submitted. Please contact ${CONTACT_INFO.phone}.`,
-        );
-        return;
-      }
+    setSubmitting(false);
 
-      setConfirmedRef({
-        referenceNumber: data.referenceNumber,
-        status: data.status,
-      });
-      setStep(5);
-    } catch {
-      setErrorMessage(
-        `Backend API is unavailable. Please start the Express/MongoDB server or call ${CONTACT_INFO.phone}.`,
-      );
-    } finally {
-      setSubmitting(false);
+    if (!result.ok) {
+      setErrorMessage(result.error);
+      return;
     }
+
+    setConfirmedRef({
+      referenceNumber: result.enquiryId,
+    });
+    setFullName('');
+    setMobile('');
+    setEmail('');
+    setNotes('');
+    setConsentAccepted(false);
+    setIdempotencyKey(createIdempotencyKey());
+    setStep(5);
   }
 
   return (
@@ -120,7 +137,7 @@ export function ApplyPage() {
       description="Submit a structured five-step financial consultancy application with SA Services and receive a tracking reference number."
       eyebrow="Five-Step Application"
       heading="Submit Your Financial Application"
-      subtitle="Complete each step cleanly. Reference numbers are issued only after secure server and MongoDB verification."
+      subtitle="Complete each step cleanly. Enquiry references are issued only after confirmed storage in our enquiry system."
     >
       <div className="max-w-3xl mx-auto bg-pure-white border border-border-subtle rounded-2xl p-6 md:p-10 space-y-6">
         {/* Stepper Indicator */}
@@ -429,21 +446,22 @@ export function ApplyPage() {
           </div>
         )}
 
-        {/* Step 5: Confirmed (Only shown after genuine MongoDB 201 response) */}
+        {/* Step 5: Confirmed (Only shown after genuine Google Sheets backend confirmation) */}
         {step === 5 && confirmedRef && (
           <div key="apply-step-5" className="sa-step-enter text-center py-6 space-y-4">
             <div className="w-14 h-14 rounded-full bg-mint-light text-mint-deep inline-flex items-center justify-center mx-auto">
               <CheckCircle2 className="w-8 h-8" />
             </div>
             <h2 className="font-headline text-headline-md text-charcoal">
-              Application Submitted Securely
+              Thank you for connecting with SA Services.
             </h2>
             <p className="font-body text-body-md text-text-secondary max-w-md mx-auto">
-              Save your unique reference number to follow your consultancy progress in real time.
+              Your enquiry has been received successfully. Our team will get in touch with you
+              shortly.
             </p>
             <div className="inline-block bg-charcoal text-pure-white rounded-xl px-6 py-4">
               <span className="block font-body text-label-sm text-pure-white/70">
-                Application Reference Number
+                Your Enquiry Reference
               </span>
               <span className="font-body font-semibold text-headline-md-mobile text-mint-primary tracking-wider tabular-nums">
                 {confirmedRef.referenceNumber}
@@ -451,10 +469,10 @@ export function ApplyPage() {
             </div>
             <div className="pt-4 flex flex-wrap justify-center gap-3">
               <Link
-                to={`/track?ref=${encodeURIComponent(confirmedRef.referenceNumber)}`}
+                to="/tools"
                 className="rounded-full bg-charcoal text-pure-white px-6 py-3 font-body text-label-lg"
               >
-                Track Application Status
+                Explore Financial Tools
               </Link>
               <Link
                 to="/"

@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Compass } from 'lucide-react';
 import { PageShell } from '../components/PageShell';
+import { QuickEnquiryForm } from '../components/QuickEnquiryForm';
 import { SERVICES } from '../data/consultancy';
 
 export function ProductFinderPage() {
@@ -194,6 +195,20 @@ export function ProductFinderPage() {
           >
             Speak to a Consultant
           </Link>
+
+          <QuickEnquiryForm
+            defaultService={recommendations[0]?.value || 'Personal Loans'}
+            defaultCustomerType={
+              employment === 'salaried'
+                ? 'Salaried'
+                : employment === 'self-employed'
+                  ? 'Self-Employed'
+                  : 'Business'
+            }
+            enquirySource="Financial Service Finder"
+            heading="Enquire Based on Your Results"
+            subtitle="Submit your contact details to discuss the matched segments above."
+          />
         </div>
       </div>
     </PageShell>

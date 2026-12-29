@@ -1,6 +1,12 @@
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { CONTACT_INFO, SERVICES } from '../data/consultancy';
 import { useInViewOnce } from '../hooks/useMotion';
+import {
+  containsSensitivePII,
+  createIdempotencyKey,
+  getServiceCategoryAndSource,
+  submitEnquiry,
+} from '../utils/enquiryClient';
 import { ImageReveal, MaskedLine, Reveal } from './Motion';
 
 interface ContactSectionProps {
@@ -21,9 +27,11 @@ export function ContactSection({
   const [service, setService] = useState(selectedServiceValue);
   const [message, setMessage] = useState('');
   const [consent, setConsent] = useState(false);
+  const [honeypot, setHoneypot] = useState('');
+  const [idempotencyKey, setIdempotencyKey] = useState(() => createIdempotencyKey());
   const [submitting, setSubmitting] = useState(false);
   const [errorMessage, setErrorMessage] = useState('');
-  const [submittedMessage, setSubmittedMessage] = useState('');
+  const [confirmedEnquiryId, setConfirmedEnquiryId] = useState('');
 
   useEffect(() => {
     setService(selectedServiceValue);
@@ -32,14 +40,14 @@ export function ContactSection({
   async function handleSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
     setErrorMessage('');
-    setSubmittedMessage('');
+    setConfirmedEnquiryId('');
 
     const trimmedName = fullName.trim();
     const trimmedMobile = mobile.trim();
     const trimmedEmail = email.trim();
 
-    if (!trimmedName || !trimmedMobile || !trimmedEmail) {
-      setErrorMessage('Please enter your full name, mobile number, and email address.');
+    if (!trimmedName || trimmedMobile.replace(/\D/g, '').length < 10 || !trimmedEmail) {
+      setErrorMessage('Please enter your full name, valid 10-digit mobile number, and email address.');
       return;
     }
 
@@ -53,45 +61,41 @@ export function ContactSection({
       return;
     }
 
-    setSubmitting(true);
-    try {
-      const response = await fetch('/api/enquiries', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          fullName: trimmedName,
-          mobile: trimmedMobile,
-          email: trimmedEmail,
-          service,
-          message: message.trim(),
-          type: 'enquiry',
-          consent: true,
-        }),
-      });
-      const data = await response.json();
-      if (!response.ok) {
-        setErrorMessage(
-          data.error ||
-            `Unable to submit online right now. Please call ${CONTACT_INFO.phone} or reach us on WhatsApp.`,
-        );
-        return;
-      }
-
-      setSubmittedMessage(
-        `Thank you, ${trimmedName}. Your ${service} enquiry (${data.referenceId}) has been saved. A consultant will respond within one business day.`,
-      );
-      setFullName('');
-      setMobile('');
-      setEmail('');
-      setMessage('');
-      setConsent(false);
-    } catch {
-      setErrorMessage(
-        `Could not connect to the enquiry server. Please call ${CONTACT_INFO.phone} or use WhatsApp Enquiry.`,
-      );
-    } finally {
-      setSubmitting(false);
+    if (containsSensitivePII(message)) {
+      setErrorMessage('Please do not enter Aadhaar, PAN, or banking credentials in public forms.');
+      return;
     }
+
+    const meta = getServiceCategoryAndSource(service);
+
+    setSubmitting(true);
+    const result = await submitEnquiry({
+      fullName: trimmedName,
+      mobile: trimmedMobile,
+      email: trimmedEmail,
+      serviceCategory: meta.category,
+      selectedService: service,
+      enquiryMessage: message.trim(),
+      enquirySource: 'Homepage Contact Form',
+      consent: true,
+      idempotencyKey,
+      companyWebsite: honeypot,
+    });
+    setSubmitting(false);
+
+    if (!result.ok) {
+      setErrorMessage(result.error);
+      return;
+    }
+
+    setConfirmedEnquiryId(result.enquiryId);
+    setFullName('');
+    setMobile('');
+    setEmail('');
+    setMessage('');
+    setConsent(false);
+    setHoneypot('');
+    setIdempotencyKey(createIdempotencyKey());
   }
 
   return (
@@ -116,6 +120,16 @@ export function ContactSection({
             className="bg-pure-white border border-border-subtle rounded-2xl p-5 sm:p-6 md:p-8 space-y-4 md:space-y-5"
             noValidate
           >
+            <input
+              type="text"
+              name="companyWebsite"
+              value={honeypot}
+              onChange={(e) => setHoneypot(e.target.value)}
+              tabIndex={-1}
+              autoComplete="off"
+              aria-hidden="true"
+              className="hidden"
+            />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label className="flex flex-col gap-1.5">
                 <span className="font-body text-label-md text-charcoal font-medium">Full Name</span>
@@ -226,10 +240,21 @@ export function ContactSection({
                 {errorMessage}
               </p>
             )}
-            {submittedMessage && (
-              <p role="status" className="sa-msg-enter font-body text-body-sm text-mint-deep font-medium pt-1">
-                {submittedMessage}
-              </p>
+            {confirmedEnquiryId && (
+              <div
+                role="status"
+                className="sa-msg-enter rounded-xl bg-mint-light/70 border border-mint-deep/30 p-4 space-y-1 font-body text-body-sm text-charcoal"
+              >
+                <p className="text-mint-deep">Thank you for connecting with SA Services.</p>
+                <p className="text-text-secondary">
+                  Your enquiry has been received successfully. Our team will get in touch with you
+                  shortly.
+                </p>
+                <p className="tabular-nums">
+                  Your Enquiry Reference:{' '}
+                  <span className="text-mint-deep">{confirmedEnquiryId}</span>
+                </p>
+              </div>
             )}
           </form>
         </Reveal>

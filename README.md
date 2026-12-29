@@ -2,7 +2,7 @@
 
 **One Platform. Every Financial Solution.**
 
-SA Services is a full-stack financial consultancy web platform established in **2018** and backed by **15+ years** of professional industry experience. Built with React 19, TypeScript, Tailwind CSS v4, Three.js, and an Express + MongoDB backend, it brings together interactive 3D hero storytelling, financial calculators, eligibility estimation, lender comparison, application submission and tracking, educational guides, and a role-based staff admin portal.
+SA Services is a financial consultancy web platform established in **2018** and backed by **15+ years** of professional industry experience. Built with React 19, TypeScript, Tailwind CSS v4, Three.js, and an automated Google Sheets enquiry backend via Google Apps Script, it brings together interactive 3D hero storytelling, financial calculators, eligibility estimation, lender comparison, enquiry workflows, and educational guides without requiring a separate admin dashboard.
 
 ---
 
@@ -11,38 +11,21 @@ SA Services is a full-stack financial consultancy web platform established in **
 ### Public Website & Editorial Experience
 - **Interactive 3D Hero (`RobotHeroCanvas`):** Three.js robot model with smooth interpolated head/eye cursor tracking on pointer devices, gentle idle float/blinking, viewport visibility pausing, reduced-motion support, and click-to-open financial assistant.
 - **Sequential S-Shaped Financial Journey (`FinancialJourneySection`):** Continuous SVG serpentine pathway (`Discover → Consult → Resolve → Track & Support`) using `getTotalLength()` with progressive `stroke-dasharray` / `stroke-dashoffset` line animation and responsive mobile vertical timeline.
-- **Experience & Team Showcase (`TeamSection`):** Scroll-triggered `0→15+` experience counter alongside an editorial 4-column (`2×2` on mobile/tablet) team gallery with black-and-white to colour hover transitions.
-- **Financial Services Directory (`ServicesSection` & `/services/:slug`):** Two-column interactive directory covering eight core segments (Personal Loans, Business Loans, Home Loans, Loan Against Property, Insurance Solutions, Investment Services, Taxation & Financial Planning, and Corporate Financial Consultancy), each linking to detailed eligibility, required documents, FAQs, and calculators.
-- **Banking Partners Marquee & Charcoal Footer (`BankingPartnersAndFooter`):** Infinite continuous marquee with manual scroll support and pause/play control, paired with a compact `#212121` charcoal two-column footer featuring `#6CE3A3` mint accents and Back to Top navigation.
-- **Rule-Based SA Financial Assistant (`FinancialAssistant`):** Floating chatbot launcher with quick actions connecting directly to calculators, eligibility estimation, lender comparison, document checklists, application tracking, and WhatsApp enquiry.
+- **Experience & Team Showcase (`TeamSection`):** Scroll-triggered `0→15+` experience counter alongside an editorial 4-column (`2×2` on mobile/tablet) team gallery with inline bottom glassmorphic profile cards.
+- **Financial Services Directory (`ServicesSection` & `/services/:slug`):** Two-column interactive directory covering eight core segments (Personal Loans, Business Loans, Home Loans, Loan Against Property, Insurance Solutions, Investment Services, Taxation & Financial Planning, and Corporate Financial Consultancy), each with service overview, eligibility, documentation checklists, FAQs, calculators, and direct consultation enquiry.
+- **Banking & Financial Institutions Directory Marquee (`BankingPartnersAndFooter`):** Continuous pixel-per-second marquee supporting drag, horizontal trackpad scroll, and mobile swipe with pure white background and a `#212121` charcoal two-column footer.
+- **Rule-Based SA Financial Assistant (`FinancialAssistant`):** Floating chatbot launcher connecting to financial tools, calculators, WhatsApp, and an explicit in-chat enquiry form.
 
-### Financial Tools & Customer Workflows
-- **Financial Calculator Hub (`/tools` & home preview):**
-  - *Loan Calculators:* Personal Loan EMI, Home Loan EMI, Business Loan EMI, Education Loan EMI, Loan Against Property EMI, Loan Eligibility, Loan Prepayment, and Balance Transfer calculators.
-  - *Investment Calculators:* SIP, Lumpsum, Fixed Deposit, Recurring Deposit, and Compound Interest calculators.
-  - Formatted with Indian numbering (`₹`) and tabular numerals (`tabular-nums`), real-time breakdowns, and SVG visualisations.
-- **Loan Eligibility Checker (`/eligibility`):** Multi-step preliminary borrowing capacity and affordable EMI estimator.
-- **Verified Bank Loan Comparison (`/compare`):** Filterable and sortable comparison of lender offers with estimated EMI and total repayment calculations.
-- **Smart Financial Product Finder (`/finder`):** Rule-based product discovery questionnaire mapping financial goals and tenure preferences to service categories.
-- **Dynamic Document Checklist (`/documents`):** Service- and employment-type-based document preparation checklists (no sensitive Aadhaar/PAN/bank uploads collected on public forms).
-- **Multi-Step Loan Application (`/apply`):** 5-step validated application workflow with consent confirmation and genuine backend-generated application reference numbers.
-- **Application Status Tracker (`/track`):** Connected timeline (`Enquiry Received → Consultant Assigned → Documents Pending → Under Review → Submitted to Lender → Lender Decision Received → Completed`) backed by MongoDB.
-- **Financial Knowledge Centre (`/knowledge` & `/knowledge/:slug`):** Categorised educational articles across Personal Finance, Home Loans, Business Finance, Credit Score Awareness, Investment Education, Taxation, and Financial Planning.
-- **Enquiry & Consultation Form (`ContactSection`):** Validated consultation request submission stored in MongoDB with WhatsApp enquiry integration.
-
-### Staff Admin Portal (`/admin`)
-- Cookie-session-authenticated administrative dashboard for managing customer enquiries, loan applications, status transitions, consultant assignments, lender offers, services, banking partners, articles, and summary analytics.
-
----
-
-## Visual & Typography System
-
-- **Palette:** Charcoal (`#212121`), Primary Mint Green (`#6CE3A3`), Deep Green (`#459F72`), Dark Surface (`#383838`), Off-White (`#F5F5F5`), Pure White (`#FFFFFF`), Light Mint (`#E5F8EE`), and Subtle Border (`#E1E1E1`).
-- **Self-Hosted WOFF2 Typography (`@fontsource/*`):**
-  - Headings & editorial statements: **Cormorant Garamond**
-  - Cursive signature accents (`AnimatedScriptText`): **Great Vibes**
-  - UI, navigation, forms, tables & calculators: **Inter** (with `tabular-nums` for numerical outputs)
-- **Motion System (`Motion.tsx`):** Unified `cubic-bezier(0.22, 1, 0.36, 1)` easing, `IntersectionObserver` one-time reveals (`useInViewOnce`), left-to-right cursive clip-masking (`AnimatedScriptText`), and full `prefers-reduced-motion` support.
+### Financial Tools & Automated Google Sheets Enquiry Management
+- **Financial Calculator Hub (`/tools` & home preview):** 13 loan and investment calculators running independently in the browser with Indian currency formatting (`₹`) and tabular numerals (`tabular-nums`).
+- **Loan Eligibility Checker (`/eligibility`):** Multi-step preliminary borrowing capacity estimator.
+- **Banking & Lender Directory (`/compare`):** Verified banking partner directory and active financial institution overview without invented interest rates.
+- **Smart Financial Product Finder (`/finder`):** Rule-based discovery questionnaire paired with a direct consultation form.
+- **Dynamic Document Checklist (`/documents`):** Service- and employment-profile checklists (no Aadhaar/PAN/bank credentials collected online).
+- **Multi-Step Service Enquiry (`/apply`):** 5-step validated application & appointment workflow recording structured enquiries into Google Sheets.
+- **Automated Google Sheets Backend (`google-apps-script/Code.gs`, `server/enquiryService.mjs`, `api/enquiries.js`):**
+  - Central spreadsheet **SA Service — Customer Enquiries** with automatic monthly tabs (`December 2026`, `January 2027`, etc.) in `Asia/Kolkata` timezone.
+  - Sequential per-month serial numbers (`1, 2, 3...`), persistent unique Enquiry IDs (`SA-YYYYMM-0001`), `#212121`/`#6CE3A3` formatted headers, frozen row 1, filters, status dropdowns with conditional formatting, formula-injection sanitization, rate limiting, honeypot spam protection, and idempotency retry protection.
 
 ---
 
@@ -53,7 +36,7 @@ SA Services is a full-stack financial consultancy web platform established in **
 | Frontend | React 19, TypeScript, Vite 8, React Router 7, Tailwind CSS v4 |
 | 3D & Icons | Three.js (`GLTFLoader`), Lucide React |
 | Fonts | `@fontsource/cormorant-garamond`, `@fontsource/great-vibes`, `@fontsource/inter` |
-| Backend | Node.js, Express 5, Mongoose 9 (MongoDB / MongoDB Atlas), `cookie-parser`, `dotenv` |
+| Backend | Node.js, Express 5 (`server/index.mjs`) / Vercel Serverless (`api/enquiries.js`), Google Apps Script (`google-apps-script/Code.gs`) |
 
 ---
 
@@ -61,27 +44,32 @@ SA Services is a full-stack financial consultancy web platform established in **
 
 ```text
 SA-Services/
+├── api/
+│   └── enquiries.js            # Serverless POST /api/enquiries handler (Vercel-compatible)
+├── google-apps-script/
+│   └── Code.gs                 # Google Apps Script webhook, formatting, monthly tab & trigger logic
+├── GOOGLE_SHEETS_SETUP.md      # Complete 14-step Google Sheets & Apps Script setup instructions
+├── .env.example                # Root environment variable template
 ├── index.html                  # Document metadata, Open Graph, FinancialService JSON-LD schema
 ├── public/
 │   ├── images/                 # Brand and editorial photography assets
+│   ├── logos/                  # Verified local institutional logos (SVG/PNG/WebP/JPG)
 │   ├── models/                 # Optimised 3D robot GLB asset
 │   ├── robots.txt
 │   └── sitemap.xml
 ├── server/
-│   ├── .env.example            # Environment variable template
-│   ├── auth.mjs                # Password hashing & signed cookie session helpers
-│   ├── db.mjs                  # MongoDB connection setup
-│   ├── index.mjs               # Express API routes & admin seeding
-│   └── models/index.mjs        # Mongoose schemas (Applications, Enquiries, Lenders, Services, etc.)
+│   ├── .env.example            # Server environment variable template
+│   ├── enquiryService.mjs      # Validation, rate limit, honeypot, PII guard, idempotency, webhook relay
+│   └── index.mjs               # Minimal Express enquiry gateway for local dev
 └── src/
-    ├── App.tsx                 # Route definitions & layout shell
+    ├── App.tsx                 # Public routes & layout shell
     ├── main.tsx                # Fontsource imports & React root mount
-    ├── index.css               # Tailwind v4 @theme design tokens & custom animations
-    ├── components/             # Hero, 3D robot, Journey, Team, Tools, Chatbot, Footer, Motion
-    ├── data/                   # Services, team, lender, FAQ, and article data definitions
+    ├── index.css               # Tailwind v4 @theme tokens & custom animations
+    ├── components/             # Hero, 3D robot, Journey, Team, Tools, QuickEnquiryForm, Chatbot, Footer
+    ├── data/                   # Services, team, directory, FAQ, and article data definitions
     ├── hooks/                  # Motion & viewport observer hooks
-    ├── pages/                  # Tools, Eligibility, Compare, Finder, Documents, Apply, Track, Knowledge, Admin
-    └── utils/                  # Financial math formulas & INR formatters
+    ├── pages/                  # Tools, Eligibility, Compare, Finder, Documents, Apply, Knowledge, ServiceDetail
+    └── utils/                  # Financial math formulas, INR formatters, enquiry API client
 ```
 
 ---
@@ -90,7 +78,7 @@ SA-Services/
 
 ### Prerequisites
 - **Node.js** (v18+ recommended) and **npm**
-- **MongoDB** (local instance or MongoDB Atlas connection string)
+- A configured Google Spreadsheet + Apps Script Web App deployment (see [GOOGLE_SHEETS_SETUP.md](GOOGLE_SHEETS_SETUP.md))
 
 ### 1. Install Dependencies
 ```bash
@@ -98,43 +86,26 @@ npm install
 ```
 
 ### 2. Configure Environment Variables
-Copy [server/.env.example](server/.env.example) to `.env` in the repository root and fill in your values.
+Copy [.env.example](.env.example) to `.env` in the repository root and set `APPS_SCRIPT_WEBHOOK_URL`, `APPS_SCRIPT_SECRET`, `GOOGLE_SPREADSHEET_ID`, and `ALLOWED_ORIGINS`.
 
-> Do not commit `.env` or real credentials to version control.
+> Do not commit `.env` or secret tokens to version control.
 
 ### 3. Run Development Servers
-Start both the Express API server (`http://localhost:5050`) and the Vite dev server (`http://localhost:5173`, which proxies `/api` requests to port `5050`):
-
 ```bash
-npm run dev:full
+npm run dev:full   # Starts Express enquiry gateway (:5050) + Vite dev server (:5173)
 ```
 
-Or run them separately:
+Or run separately:
 ```bash
-npm run server   # Express + MongoDB backend on :5050
-npm run dev      # Vite frontend dev server on :5173
+npm run server     # Express enquiry gateway on :5050
+npm run dev        # Vite frontend dev server on :5173
 ```
 
 ### 4. Production Build & Preview
 ```bash
-npm run build    # Runs TypeScript check (tsc --noEmit) and builds dist/
-npm run preview  # Serves the built production bundle locally
+npm run build      # Runs TypeScript check (tsc --noEmit) and builds dist/
+npm run preview    # Serves the built production bundle locally
 ```
-
----
-
-## Backend API Routes (`server/index.mjs`)
-
-- **Public Endpoints:**
-  - `GET /api/health` — Service and database health status
-  - `GET /api/lenders`, `/api/services`, `/api/partners`, `/api/articles` — Public catalogue feeds
-  - `POST /api/enquiries` — Submit consultation enquiry
-  - `POST /api/applications` — Submit loan/service application and generate reference number
-  - `GET /api/applications/track` — Secure application status lookup by reference number and verified contact details
-- **Admin Endpoints (Authenticated):**
-  - `POST /api/admin/login`, `POST /api/admin/logout`, `GET /api/admin/me`
-  - `GET /api/admin/analytics`
-  - `GET / POST / PATCH / DELETE` endpoints for `/api/admin/applications`, `/api/admin/enquiries`, `/api/admin/lenders`, `/api/admin/services`, `/api/admin/partners`, and `/api/admin/articles`
 
 ---
 
