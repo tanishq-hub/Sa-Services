@@ -6,6 +6,8 @@ See [Chatbot setup](CHATBOT_SETUP.md) for reference codes, sequence rules and re
 
 ## Upgrade an existing enquiry sheet
 
+For a bound script, the deployment owner can run step 4 by reloading the original spreadsheet and selecting **SA Services → Enable email tracking → OK**. If the menu is unavailable, open **Extensions → Apps Script**, select **Code.gs**, then choose **setupEnquiryTracking** beside **Run**. The setup function is first in the file.
+
 Use the existing spreadsheet, Apps Script project and web app deployment. **Do not make a second production spreadsheet.** For a new installation, complete sections 1–10 first.
 
 1. Make a private backup. Check the existing project and spreadsheet both use `Asia/Kolkata`. Keep the sheet restricted. Only trusted staff may edit the workbook, especially the reference, registered email and public update columns. Limit access to the Apps Script project and its secrets. A standalone script owned by a restricted account is preferable if sheet editors should not have script access.

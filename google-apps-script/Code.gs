@@ -48,6 +48,39 @@ var COLUMN_WIDTHS = [
   100, 170, 235, 340, 260, 145, 235, 145, 140, 180, 250, 250, 160
 ];
 
+// Keep this first in the editor. The deployment owner runs it from the editor or bound sheet.
+function setupEnquiryTracking() {
+  var props = PropertiesService.getScriptProperties();
+  var key = props.getProperty('TRACKING_SECRET');
+  if (!/^[a-f0-9]{64}$/.test(key || '') || key === props.getProperty('WEBHOOK_SECRET') ||
+      !props.getProperty('WEBHOOK_SECRET') || !props.getProperty('SPREADSHEET_ID')) {
+    throw new Error('Configure SPREADSHEET_ID and two independent secrets first.');
+  }
+  if (MailApp.getRemainingDailyQuota() < 1) throw new Error('Email is unavailable.');
+  migrateMonthlyTabs();
+  setupTrackingEditTrigger();
+  setupDailyMonthlyTabTrigger();
+  props.setProperty('TRACKING_PROVIDER', 'mailapp');
+}
+
+function onOpen() {
+  SpreadsheetApp.getUi().createMenu('SA Services')
+    .addItem('Enable email tracking', 'enableTrackingFromSheet')
+    .addToUi();
+}
+
+function enableTrackingFromSheet() {
+  var sheet = SpreadsheetApp.getActiveSpreadsheet();
+  var props = PropertiesService.getScriptProperties();
+  if (!sheet || sheet.getId() !== props.getProperty('SPREADSHEET_ID')) {
+    throw new Error('Open the original SA Services enquiry spreadsheet as its owner.');
+  }
+  var ui = SpreadsheetApp.getUi();
+  if (ui.alert('Enable email tracking', 'Continue only as the deployment owner. This updates monthly tabs and installs the two tracking triggers. No test email is sent.', ui.ButtonSet.OK_CANCEL) !== ui.Button.OK) return;
+  setupEnquiryTracking();
+  sheet.toast('Email tracking enabled. Both triggers were installed.', 'SA Services', 10);
+}
+
 /**
  * Health check endpoint (returns no sensitive spreadsheet data).
  */
@@ -676,21 +709,6 @@ function stampTrackingRows(sheet, first, last) {
 // across all website instances. No raw codes or session tokens are stored.
 var STATE_PREFIX = 'SA_TRACK_';
 var MINUTE = 60000;
-// Run from the Apps Script editor as the owner, never from a web request.
-function setupEnquiryTracking() {
-  var props = PropertiesService.getScriptProperties();
-  var key = props.getProperty('TRACKING_SECRET');
-  if (!/^[a-f0-9]{64}$/.test(key || '') || key === props.getProperty('WEBHOOK_SECRET') ||
-      !props.getProperty('WEBHOOK_SECRET') || !props.getProperty('SPREADSHEET_ID')) {
-    throw new Error('Configure SPREADSHEET_ID and two independent secrets first.');
-  }
-  if (MailApp.getRemainingDailyQuota() < 1) throw new Error('Email is unavailable.');
-  migrateMonthlyTabs();
-  setupTrackingEditTrigger();
-  setupDailyMonthlyTabTrigger();
-  props.setProperty('TRACKING_PROVIDER', 'mailapp');
-}
-
 function trackingDigest(value, secret) {
   return Utilities.base64EncodeWebSafe(Utilities.computeHmacSha256Signature(value, secret));
 }

@@ -226,6 +226,30 @@ test('deployment check is authenticated, read-only and returns only flags', () =
   assert.equal(f.reads.length, 0);
 });
 
+test('sheet menu confirms owner action, rejects copies and never sends a code during setup', () => {
+  const f = fixture();
+  let handler, answer, toast;
+  const ui = {
+    Button: { OK: 'ok' }, ButtonSet: { OK_CANCEL: 'choice' },
+    alert: () => answer,
+    createMenu(name) { assert.equal(name, 'SA Services'); return this; },
+    addItem(label, action) { assert.equal(label, 'Enable email tracking'); handler = action; return this; },
+    addToUi() {},
+  };
+  f.app.SpreadsheetApp.getUi = () => ui;
+  f.app.onOpen();
+  f.app.SpreadsheetApp.getActiveSpreadsheet = () => ({getId: () => 'copy'});
+  assert.throws(() => f.app[handler](), /original/);
+  f.app.SpreadsheetApp.getActiveSpreadsheet = () => ({getId: () => 'fixture', toast: text => { toast = text; }});
+  f.app[handler]();
+  assert.equal(f.props.TRACKING_PROVIDER, undefined);
+  answer = 'ok';
+  f.app[handler]();
+  assert.equal(f.props.TRACKING_PROVIDER, 'mailapp');
+  assert.match(toast, /enabled/);
+  assert.equal(f.outbound.length, 0);
+});
+
 test('owner setup requires independent secrets and mail quota, then provisions the current month', () => {
   const f = fixture();
   f.setTime('2026-12-31T18:30:00Z');
