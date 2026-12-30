@@ -1,17 +1,26 @@
 interface BrandMarkProps {
-  variant?: 'on-dark' | 'on-mint' | 'on-light';
-  size?: number;
+  layout?: 'stacked' | 'horizontal' | 'monogram';
+  size: number;
+  variant?: 'on-dark' | 'on-light';
 }
 
-export function BrandMark({ variant = 'on-dark', size = 24 }: BrandMarkProps) {
-  const stroke = variant === 'on-dark' ? '#FFFFFF' : '#212121';
-  const accent = variant === 'on-dark' ? '#6CE3A3' : variant === 'on-light' ? '#459F72' : '#212121';
+export function BrandMark({ layout = 'stacked', size, variant = 'on-dark' }: BrandMarkProps) {
+  const stacked = layout === 'stacked';
 
   return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
-      <rect x="0.75" y="0.75" width="30.5" height="30.5" rx="6" stroke={stroke} strokeWidth="1.5" />
-      <path d="M8 22V10H14.5M14.5 10L24 22M14.5 10V22" stroke={stroke} strokeWidth="1.5" />
-      <rect x="20" y="10" width="4" height="4" fill={accent} />
-    </svg>
+    <span className="inline-flex shrink-0 items-center gap-2.5">
+      <img
+        src={stacked ? '/sa-services.svg' : '/sa-services.svg#monogram'}
+        width={stacked ? Math.round(size * 952 / 976) : size}
+        height={size}
+        alt="SA Services"
+        className={variant === 'on-dark' ? 'brightness-0 invert' : 'brightness-0 opacity-[.87]'}
+      />
+      {layout === 'horizontal' && (
+        <span aria-hidden="true" className="font-headline text-[15px] font-semibold tracking-[.16em]">
+          SERVICES
+        </span>
+      )}
+    </span>
   );
 }

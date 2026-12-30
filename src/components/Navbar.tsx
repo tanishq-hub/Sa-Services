@@ -84,14 +84,14 @@ export function Navbar() {
       <div className="flex justify-center">
         <nav
           aria-label="Primary Navigation"
-          className={`relative text-pure-white rounded-full px-4 md:px-7 py-2.5 md:py-3 flex items-center justify-between gap-3 md:gap-6 w-full max-w-4xl border transition-all duration-300 sa-ease ${
+          className={`relative text-pure-white rounded-full px-4 md:px-7 py-1.5 md:py-2 flex items-center justify-between gap-3 md:gap-6 w-full max-w-4xl border transition-all duration-300 sa-ease ${
             scrolled
               ? 'bg-charcoal/95 border-mint-primary/25 shadow-md'
               : 'bg-charcoal border-pure-white/10 shadow-sm'
           }`}
         >
           {/* Left Desktop Items: About Us | Services */}
-          <div className="hidden md:flex items-center gap-6">
+          <div className="hidden md:flex flex-1 items-center gap-6">
             <button
               type="button"
               onClick={() => navigateToSection('about')}
@@ -153,15 +153,12 @@ export function Navbar() {
           </div>
 
           {/* Exact Horizontal Center Logo */}
-          <Link to="/" className="flex items-center gap-2.5 px-1 md:px-3 shrink-0 group">
-            <BrandMark variant="on-dark" size={24} />
-            <span className="font-headline font-medium text-title-md text-pure-white group-hover:text-mint-primary transition-colors duration-state-change tracking-tight">
-              SA Services
-            </span>
+          <Link to="/" aria-label="SA Services home" className="flex items-center px-1 md:px-3 shrink-0 hover:text-mint-primary transition-colors duration-state-change">
+            <BrandMark layout="horizontal" size={36} />
           </Link>
 
           {/* Right Desktop Items: Financial Tools | Contact Us */}
-          <div className="hidden md:flex items-center gap-6">
+          <div className="hidden md:flex flex-1 justify-end items-center gap-6">
             <div className="relative">
               <button
                 type="button"

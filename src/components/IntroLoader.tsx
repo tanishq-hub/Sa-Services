@@ -57,10 +57,7 @@ export function IntroLoader({ onComplete }: IntroLoaderProps) {
                 : 'opacity-0 translate-y-4'
             }`}
           >
-            <BrandMark variant="on-light" size={32} />
-            <span className="font-headline font-medium text-[26px] text-charcoal tracking-tight">
-              SA Services
-            </span>
+            <BrandMark variant="on-light" size={156} />
           </div>
         </div>
 

@@ -38,9 +38,6 @@ body:has(.sa-assistant[open]) { overflow: hidden; }
 }
 .sa-assistant button:disabled { cursor:default; opacity:.64; }
 .sa-chat-head { flex:none; background:#212121; color:white; display:flex; gap:10px; padding:16px 16px 16px 21px; align-items:center; }
-.sa-avatar { background:#6ce3a3; width:44px; height:44px; overflow:hidden; border-radius:50%; padding:2px; flex:none; }
-.sa-avatar svg { transition:transform .35s var(--chat-ease); }
-.sa-avatar:hover svg { transform:rotate(8deg); }
 .sa-chat-head div { flex:1; line-height:1.35; }
 .sa-chat-head strong { font-size:16px; font-weight:600; letter-spacing:-.35px; }
 .sa-chat-head small { display:block; font-size:12px; color:#6ce3a3; margin-top:3px; }
@@ -134,7 +131,6 @@ body:has(.sa-assistant[open]) { overflow: hidden; }
   .sa-assistant { inset:var(--chat-top,0) 0 auto; width:100%; height:var(--chat-height,100dvh); border-radius:0; }
   .sa-chat-head { gap:5px; padding:calc(12px + env(safe-area-inset-top)) 11px 12px; }
   .sa-chat-head strong { font-size:14px; }
-  .sa-avatar { width:36px; height:36px; }
   .sa-content { padding:16px; }
   .sa-compose { padding:10px 12px calc(12px + env(safe-area-inset-bottom)); }
   .sa-compose form input, .sa-form :is(input:not([type=checkbox]),textarea,select) { font-size:16px; }

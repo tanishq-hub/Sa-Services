@@ -12,6 +12,7 @@ import { parseTrackingId, SERVICES_BY_CODE, serviceCodeFor } from '../../shared/
 import { containsSensitivePII } from '../utils/enquiryClient';
 import type { AssistantTarget } from '../utils/assistant';
 import { StaticRobotFallback } from './RobotHeroCanvas';
+import { BrandMark } from './BrandMark';
 import { AssistantForm, type FormKind } from './AssistantForm';
 import { EnquiryTracking } from './EnquiryTracking';
 import './financial-assistant.css';
@@ -183,8 +184,8 @@ export function FinancialAssistant({ open, onOpenChange }: { open: boolean; onOp
       <div className="sa-shell">
         <header className="sa-chat-head">
           {screen !== 'menu' && <button type="button" aria-label="Back" onClick={back}><ArrowLeft size={20}/></button>}
-          <span className="sa-avatar"><StaticRobotFallback portrait/></span>
-          <div><strong>SA Financial Assistant</strong><small>SA Service</small></div>
+          <BrandMark layout="monogram" size={34} />
+          <div><strong>SA Financial Assistant</strong><small>SA Services</small></div>
           <button type="button" aria-label="Restart conversation" onClick={reset}><RotateCcw size={17}/></button>
           <button type="button" aria-label="Close assistant" onClick={() => onOpenChange(false)}><X size={21}/></button>
         </header>

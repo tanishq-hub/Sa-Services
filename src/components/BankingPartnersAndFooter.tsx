@@ -259,12 +259,7 @@ export function BankingPartnersAndFooter() {
             <div className="grid grid-cols-1 md:grid-cols-12 gap-7 md:gap-10 items-start md:items-end pb-6">
               {/* Left Column: SA Service Logo, Subtitle & Short Description */}
               <Reveal active={footerInView} delayMs={60} durationMs={650} y={12} className="md:col-span-7 space-y-2.5">
-                <div className="flex items-center gap-3">
-                  <BrandMark variant="on-dark" size={34} />
-                  <span className="font-headline font-medium text-headline-md text-[#FFFFFF] tracking-tight">
-                    SA Services
-                  </span>
-                </div>
+                <BrandMark size={112} />
                 <p className="font-body text-label-md uppercase tracking-wider text-[#C4C4C4]">
                   ESTABLISHED 2018 · 15+ YEARS OF INDUSTRY EXPERIENCE
                 </p>
