@@ -62,6 +62,12 @@ Codes last five minutes with five attempts and are consumed once. A new successf
 
 ### Troubleshooting
 
+Run `node scripts/checkTracking.mjs` from the project root with the private server environment configured. This checks the deployed script without sending mail or reading a customer row. The check uses the local server credentials. It cannot confirm Vercel settings or inbox delivery.
+
+- If `keyConfigured`, `keyMatches` or `workbookMatches` fails, compare server settings with Script Properties privately.
+- If `providerEnabled`, `editTrigger` or `monthlyTrigger` fails, run `setupEnquiryTracking` in the editor as the deployment owner and review its execution log. The presence of tracking columns alone does not prove setup finished.
+- If `mailAvailable` fails, check the owner's mail permission and remaining send quota.
+
 - **HTML 401** means Google denied the webhook before the script returned JSON. Verify the correct deployment URL ends in `/exec`, executes as the owner and permits Anyone. Keep the sheet private.
 - **JSON Unauthorized request** means the shared webhook secret did not match. Quote values containing `#` in local dotenv files. In Script Properties and Vercel enter the raw value without wrapping quotes. Restart the API or redeploy after edits.
 - **Tracking unavailable** can indicate an older script deployment, mismatched secrets, missing provider authorisation, exhausted quotas or a connection problem. Check the owner's Apps Script executions. A successful health endpoint alone does not test mail. For missing mail, review spam, cooldowns, the registered email and duplicate IDs privately. Never ask a customer for their code.

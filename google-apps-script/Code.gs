@@ -72,6 +72,28 @@ function doPost(e) {
       return buildJsonResponse({ ok: false, error: 'Unauthorized request.' });
     }
 
+    // Private deployment check. Never return property values or look up a customer.
+    if (payload.trackingAction === 'readiness') {
+      var trackingKey = props.getProperty('TRACKING_SECRET') || '';
+      var checks = {
+        keyConfigured: /^[a-f0-9]{64}$/.test(trackingKey) && trackingKey !== expectedSecret,
+        keyMatches: !!trackingKey && constantTimeEquals(String(payload.trackingSecret || ''), trackingKey),
+        workbookMatches: !!payload.spreadsheetId && props.getProperty('SPREADSHEET_ID') === payload.spreadsheetId,
+        providerEnabled: props.getProperty('TRACKING_PROVIDER') === 'mailapp',
+        mailAvailable: false,
+        editTrigger: false,
+        monthlyTrigger: false,
+      };
+      try { checks.mailAvailable = MailApp.getRemainingDailyQuota() > 0; } catch (ignored) {}
+      try {
+        ScriptApp.getProjectTriggers().forEach(function(trigger) {
+          if (trigger.getHandlerFunction() === 'onTrackingEdit') checks.editTrigger = true;
+          if (trigger.getHandlerFunction() === 'ensureCurrentMonthTab') checks.monthlyTrigger = true;
+        });
+      } catch (ignored) {}
+      return buildJsonResponse({ ok: true, checks: checks });
+    }
+
     lock.waitLock(12000);
     if (payload.trackingAction) {
       return buildJsonResponse(handleTracking(payload, props));

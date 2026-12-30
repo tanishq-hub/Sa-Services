@@ -210,6 +210,22 @@ test('per-client send limits persist across gateway requests', async () => {
   assert.equal((await f.call('initiate', 'SA-202501-0011')).status, 429);
 });
 
+test('deployment check is authenticated, read-only and returns only flags', () => {
+  const f = fixture();
+  const check = secret => JSON.parse(f.app.doPost({ postData: { contents: JSON.stringify({
+    trackingAction: 'readiness', secret, trackingSecret: f.env.TRACKING_SECRET, spreadsheetId: 'fixture',
+  }) } }));
+  assert.equal(check('invalid').checks, undefined);
+  const before = { ...f.props };
+  assert.deepEqual(check(f.env.APPS_SCRIPT_SECRET).checks, {
+    keyConfigured: true, keyMatches: true, workbookMatches: true,
+    providerEnabled: false, mailAvailable: true, editTrigger: false, monthlyTrigger: false,
+  });
+  assert.deepEqual(f.props, before);
+  assert.equal(f.outbound.length, 0);
+  assert.equal(f.reads.length, 0);
+});
+
 test('owner setup requires independent secrets and mail quota, then provisions the current month', () => {
   const f = fixture();
   f.setTime('2026-12-31T18:30:00Z');
