@@ -1,3 +1,4 @@
+import { useCopy } from '../hooks/useCopy';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowRight, Calculator, CheckCircle2, FileText } from 'lucide-react';
 import { PageShell } from '../components/PageShell';
@@ -6,6 +7,7 @@ import { SERVICES } from '../data/consultancy';
 import { getServiceCategoryAndSource } from '../utils/enquiryClient';
 
 export function ServiceDetailPage() {
+  const t = useCopy();
   const { slug } = useParams<{ slug: string }>();
   const service = SERVICES.find((s) => s.slug === slug) ?? SERVICES[0];
   const { source } = getServiceCategoryAndSource(service.slug);
@@ -21,13 +23,13 @@ export function ServiceDetailPage() {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-8 space-y-8">
           <section className="bg-pure-white border border-border-subtle rounded-2xl p-6 md:p-8 space-y-3">
-            <h2 className="font-headline text-headline-md text-charcoal">Service Overview</h2>
+            <h2 className="font-headline text-headline-md text-charcoal">{t("Service Overview")}</h2>
             <p className="font-body text-body-md text-text-secondary">{service.overview}</p>
           </section>
 
           <section className="bg-pure-white border border-border-subtle rounded-2xl p-6 md:p-8 space-y-4">
             <h2 className="font-headline text-headline-md text-charcoal">
-              General Eligibility Criteria
+              {t("General Eligibility Criteria")}
             </h2>
             <ul className="space-y-2.5">
               {service.eligibility.map((item) => (
@@ -42,14 +44,14 @@ export function ServiceDetailPage() {
           <section className="bg-pure-white border border-border-subtle rounded-2xl p-6 md:p-8 space-y-4">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <h2 className="font-headline text-headline-md text-charcoal">
-                Typical Documentation
+                {t("Typical Documentation")}
               </h2>
               <Link
                 to={`/documents?service=${service.slug}`}
                 className="font-body text-label-md text-mint-deep hover:underline inline-flex items-center gap-1"
               >
                 <FileText className="w-4 h-4" />
-                <span>Full Document Checklist</span>
+                <span>{t("Full Document Checklist")}</span>
               </Link>
             </div>
             <ul className="space-y-2.5">
@@ -64,7 +66,7 @@ export function ServiceDetailPage() {
 
           <section className="bg-pure-white border border-border-subtle rounded-2xl p-6 md:p-8 space-y-4">
             <h2 className="font-headline text-headline-md text-charcoal">
-              Frequently Asked Questions
+              {t("Frequently Asked Questions")}
             </h2>
             <div className="divide-y divide-border-subtle">
               {service.faqs.map((faq) => (
@@ -79,7 +81,7 @@ export function ServiceDetailPage() {
           <QuickEnquiryForm
             defaultService={service.value}
             enquirySource={source}
-            heading={`Enquire About ${service.label}`}
+            heading={`Enquire About ${t(service.label)}`}
             subtitle="Submit your requirement directly and our team will assist you with personalised guidance."
           />
         </div>
@@ -87,7 +89,7 @@ export function ServiceDetailPage() {
         <aside className="lg:col-span-4 space-y-5">
           <div className="bg-charcoal text-pure-white rounded-2xl p-6 space-y-4">
             <h3 className="font-headline text-title-lg text-mint-primary">
-              Ready to Explore {service.label}?
+              Ready to Explore {t(service.label)}?
             </h3>
             <p className="font-body text-body-sm text-pure-white/80">
               Estimate your numbers first or submit an application request with an SA Services
@@ -98,7 +100,7 @@ export function ServiceDetailPage() {
                 to={`/apply?service=${encodeURIComponent(service.value)}&source=${encodeURIComponent(source)}`}
                 className="w-full rounded-full bg-mint-primary hover:bg-mint-deep hover:text-pure-white text-charcoal px-5 py-3 font-body text-label-lg font-medium inline-flex items-center justify-center gap-2 transition-colors"
               >
-                <span>Enquire / Apply Now</span>
+                <span>{t("Enquire / Apply Now")}</span>
                 <ArrowRight className="w-4 h-4" />
               </Link>
               <Link
@@ -106,13 +108,13 @@ export function ServiceDetailPage() {
                 className="w-full rounded-full border border-pure-white/30 hover:border-mint-primary text-pure-white px-5 py-3 font-body text-label-lg inline-flex items-center justify-center gap-2 transition-colors"
               >
                 <Calculator className="w-4 h-4 text-mint-primary" />
-                <span>{service.calculatorLabel}</span>
+                <span>{t(service.calculatorLabel)}</span>
               </Link>
             </div>
           </div>
 
           <div className="bg-pure-white border border-border-subtle rounded-2xl p-6 space-y-3">
-            <h3 className="font-headline text-title-md text-charcoal">Other Services</h3>
+            <h3 className="font-headline text-title-md text-charcoal">{t("Other Services")}</h3>
             <div className="space-y-1.5">
               {SERVICES.filter((s) => s.slug !== service.slug).map((other) => (
                 <Link

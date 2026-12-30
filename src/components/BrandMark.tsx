@@ -17,7 +17,7 @@ export function BrandMark({ layout = 'stacked', size, variant = 'on-dark' }: Bra
         className={variant === 'on-dark' ? 'brightness-0 invert' : 'brightness-0 opacity-[.87]'}
       />
       {layout === 'horizontal' && (
-        <span aria-hidden="true" className="font-headline text-[15px] font-semibold tracking-[.16em]">
+        <span lang="en" aria-hidden="true" className="font-headline text-[15px] font-semibold tracking-[.16em]">
           SERVICES
         </span>
       )}

@@ -1,3 +1,7 @@
+import { GoalPicker } from './components/GoalPicker';
+import { MobileNav } from './components/MobileNav';
+import { Reviews } from './components/Reviews';
+import { useCopy } from './hooks/useCopy';
 import { lazy, Suspense, useCallback, useEffect, useState } from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { BankingPartnersAndFooter } from './components/BankingPartnersAndFooter';
@@ -13,6 +17,7 @@ import { TeamSection } from './components/TeamSection';
 import { StatementBanner, TrustAndFaqSection } from './components/TrustAndFaqSection';
 import { SERVICES, TEAM_MEMBERS, type ServiceItem } from './data/consultancy';
 
+const PlanningPage = lazy(() => import('./pages/PlanningPage').then(m => ({ default: m.PlanningPage })));
 const ToolsHubPage = lazy(() =>
   import('./pages/ToolsHubPage').then((m) => ({ default: m.ToolsHubPage })),
 );
@@ -55,7 +60,7 @@ function HomePage({
       const id = location.hash.replace('#', '');
       const el = document.getElementById(id);
       if (el) {
-        setTimeout(() => el.scrollIntoView({ behavior: 'smooth' }), 60);
+        setTimeout(() => el.scrollIntoView({ behavior: 'auto' }), 60);
       }
     }
   }, [location.hash]);
@@ -69,8 +74,9 @@ function HomePage({
     <>
       <HeroSection onOpenAssistant={onOpenAssistant} introReady={introReady} />
 
-      <main>
+      <main id="main" tabIndex={-1}>
         <div className="max-w-7xl mx-auto px-5 md:px-8">
+          <GoalPicker onSelect={handleSelectService} />
           <CredibilityAndAbout />
         </div>
 
@@ -92,6 +98,7 @@ function HomePage({
         <FinancialTools />
 
         <div className="max-w-7xl mx-auto px-5 md:px-8">
+          <Reviews />
           <TrustAndFaqSection />
           <ContactSection
             selectedServiceValue={formServiceValue}
@@ -106,6 +113,7 @@ function HomePage({
 }
 
 export function App() {
+  const t = useCopy();
   const [assistantOpen, setAssistantOpen] = useState(false);
   const [introReady, setIntroReady] = useState(false);
   const location = useLocation();
@@ -116,12 +124,14 @@ export function App() {
 
   return (
     <>
+      <a className="sa-skip" href="#main">{t("Skip to content")}</a>
       <IntroLoader onComplete={handleIntroComplete} />
 
       <Suspense
         fallback={
-          <div className="min-h-screen bg-off-white flex items-center justify-center font-body text-text-secondary">
-            Loading SA Services...
+          <div role="status" className="min-h-screen bg-off-white flex items-center justify-center gap-3 font-body text-text-secondary">
+            <span className="size-5 rounded-full border-2 border-mint-deep border-t-transparent motion-safe:animate-spin" aria-hidden />
+            {t("Loading SA Services...")}
           </div>
         }
       >
@@ -136,6 +146,7 @@ export function App() {
             <Route path="/services/:slug" element={<ServiceDetailPage />} />
             <Route path="/tools" element={<ToolsHubPage key={location.search} />} />
             <Route path="/eligibility" element={<EligibilityCheckerPage />} />
+            <Route path="/plan" element={<PlanningPage />} />
             <Route path="/compare" element={<CompareLendersPage />} />
             <Route path="/finder" element={<ProductFinderPage />} />
             <Route path="/documents" element={<DocumentChecklistPage />} />
@@ -152,6 +163,7 @@ export function App() {
         </div>
       </Suspense>
 
+      <MobileNav onChat={() => setAssistantOpen(true)} />
       <FinancialAssistant open={assistantOpen} onOpenChange={setAssistantOpen} />
     </>
   );

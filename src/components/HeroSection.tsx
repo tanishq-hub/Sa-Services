@@ -1,4 +1,5 @@
-import { useRef } from 'react';
+import { useCopy } from '../hooks/useCopy';
+import { lazy, Suspense, useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight } from 'lucide-react';
 import {
@@ -9,7 +10,9 @@ import {
 } from './Motion';
 import { openAssistant } from '../utils/assistant';
 import { Navbar } from './Navbar';
-import { RobotHeroCanvas } from './RobotHeroCanvas';
+import { StaticRobotFallback } from './StaticRobotFallback';
+import { usePreferences } from '../hooks/preferences';
+const RobotHeroCanvas = lazy(() => import('./RobotHeroCanvas').then(m => ({ default: m.RobotHeroCanvas })));
 
 interface HeroSectionProps {
   onOpenAssistant: () => void;
@@ -17,6 +20,12 @@ interface HeroSectionProps {
 }
 
 export function HeroSection({ onOpenAssistant, introReady = true }: HeroSectionProps) {
+  const t = useCopy();
+  const { reduceMotion } = usePreferences();
+  const still = <button type="button" aria-label={t("Open SA Financial Assistant")} onClick={onOpenAssistant}
+    className="w-64 sm:w-72 md:w-[330px] lg:w-[345px] h-[270px] sm:h-[300px] md:h-[345px] lg:h-[365px] cursor-pointer">
+    <StaticRobotFallback/>
+  </button>;
   const heroRef = useRef<HTMLElement | null>(null);
 
   return (
@@ -34,7 +43,7 @@ export function HeroSection({ onOpenAssistant, introReady = true }: HeroSectionP
         <AnimatedSectionLabel active={introReady} delayMs={40} durationMs={450} className="text-center mb-3">
           <span className="inline-flex items-center gap-2 rounded-full bg-mint-light border border-border-subtle px-3.5 py-1 font-body font-medium text-label-sm uppercase tracking-[0.14em] text-mint-deep">
             <span className="w-1.5 h-1.5 rounded-full bg-mint-deep" aria-hidden="true" />
-            One Platform. Every Financial Solution.
+            {t("Financial consultancy")}
           </span>
         </AnimatedSectionLabel>
 
@@ -42,7 +51,7 @@ export function HeroSection({ onOpenAssistant, introReady = true }: HeroSectionP
         <div className="text-center max-w-5xl mx-auto mb-5 md:mb-6">
           <h1 className="font-display font-medium text-hero text-charcoal">
             <AnimatedHeading
-              lines={['One Platform.', 'Every Financial']}
+              lines={['One Platform.', 'Every Financial'].map(t)}
               active={introReady}
               baseDelayMs={100}
               staggerMs={130}
@@ -54,7 +63,7 @@ export function HeroSection({ onOpenAssistant, introReady = true }: HeroSectionP
               durationMs={1150}
               className="text-hero-script text-script-green block mt-0.5"
             >
-              Solution.
+              {t("Solution.")}
             </AnimatedScriptText>
           </h1>
         </div>
@@ -70,14 +79,13 @@ export function HeroSection({ onOpenAssistant, introReady = true }: HeroSectionP
             className="hidden md:flex flex-col items-start text-left max-w-[300px] gap-4"
           >
             <p className="font-body text-body-md text-text-secondary">
-              SA Services provides comprehensive financial consultancy solutions, helping individuals
-              and businesses navigate their financial requirements with confidence.
+              {t("Our advisors help individuals and businesses plan for loans, insurance, investments and tax.")}
             </p>
             <a
               href="#services"
               className="group inline-flex items-center gap-2 rounded-full border border-charcoal text-charcoal hover:bg-charcoal hover:text-pure-white px-5 py-2.5 font-body font-medium text-label-lg transition-colors duration-state-change active:scale-[0.98]"
             >
-              <span>Explore Our Services</span>
+              <span>{t("Explore Our Services")}</span>
               <ArrowRight
                 className="w-4 h-4 transition-transform duration-200 sa-ease group-hover:translate-x-1"
                 aria-hidden="true"
@@ -93,7 +101,9 @@ export function HeroSection({ onOpenAssistant, introReady = true }: HeroSectionP
             y={10}
             className="flex justify-center"
           >
-            <RobotHeroCanvas heroRef={heroRef} onRobotClick={onOpenAssistant} />
+            {reduceMotion ? still : <Suspense fallback={still}>
+              <RobotHeroCanvas heroRef={heroRef} onRobotClick={onOpenAssistant} />
+            </Suspense>}
           </Reveal>
 
           {/* 6. Right Column (Desktop/Tablet) */}
@@ -107,11 +117,11 @@ export function HeroSection({ onOpenAssistant, introReady = true }: HeroSectionP
             <div className="inline-flex items-center gap-2.5 rounded-full bg-mint-light border border-border-subtle px-4 py-2">
               <span className="w-2.5 h-2.5 rounded-full bg-mint-deep inline-block" aria-hidden="true" />
               <span className="font-body font-medium text-title-md text-charcoal">
-                Established in 2018
+                {t("Established in 2018")}
               </span>
             </div>
             <p className="font-body text-body-sm text-text-secondary max-w-[220px]">
-              Backed by 15+ Years of Financial Expertise.
+              {t("Backed by 15+ Years of Financial Expertise.")}
             </p>
           </Reveal>
         </div>
@@ -128,7 +138,7 @@ export function HeroSection({ onOpenAssistant, introReady = true }: HeroSectionP
             to="/eligibility"
             className="group w-full sm:w-auto h-11 px-6 rounded-full border border-transparent bg-charcoal hover:bg-charcoal/90 text-pure-white inline-flex items-center justify-center gap-2 font-body font-medium text-label-lg transition-all duration-state-change active:scale-[0.98] whitespace-nowrap"
           >
-            <span>Check Loan Eligibility</span>
+            <span>{t("Check Loan Eligibility")}</span>
             <ArrowRight
               className="w-4 h-4 text-mint-primary transition-transform duration-200 sa-ease group-hover:translate-x-1"
               aria-hidden="true"
@@ -139,7 +149,7 @@ export function HeroSection({ onOpenAssistant, introReady = true }: HeroSectionP
             onClick={() => openAssistant('consultation')}
             className="w-full sm:w-auto h-11 px-6 rounded-full border border-charcoal text-charcoal hover:bg-mint-light inline-flex items-center justify-center font-body font-medium text-label-lg transition-colors duration-state-change active:scale-[0.98] whitespace-nowrap"
           >
-            Speak to a Consultant
+            {t("Speak to a Consultant")}
           </button>
         </Reveal>
 
@@ -147,14 +157,13 @@ export function HeroSection({ onOpenAssistant, introReady = true }: HeroSectionP
         <div className="md:hidden mt-6 pt-5 border-t border-border-subtle flex flex-col items-center text-center gap-5">
           <div className="flex flex-col items-center gap-3 max-w-[300px]">
             <p className="font-body text-body-sm text-text-secondary">
-              SA Services provides comprehensive financial consultancy solutions, helping individuals
-              and businesses navigate their financial requirements with confidence.
+              {t("Our advisors help individuals and businesses plan for loans, insurance, investments and tax.")}
             </p>
             <a
               href="#services"
               className="inline-flex items-center gap-2 rounded-full border border-charcoal text-charcoal hover:bg-charcoal hover:text-pure-white px-5 py-2 font-body font-medium text-label-md transition-colors duration-state-change"
             >
-              <span>Explore Our Services</span>
+              <span>{t("Explore Our Services")}</span>
               <ArrowRight className="w-4 h-4" aria-hidden="true" />
             </a>
           </div>
@@ -163,11 +172,11 @@ export function HeroSection({ onOpenAssistant, introReady = true }: HeroSectionP
             <div className="inline-flex items-center gap-2 rounded-full bg-mint-light border border-border-subtle px-3.5 py-1.5">
               <span className="w-2 h-2 rounded-full bg-mint-deep" aria-hidden="true" />
               <span className="font-body font-medium text-label-lg text-charcoal">
-                Established in 2018
+                {t("Established in 2018")}
               </span>
             </div>
             <p className="font-body text-body-sm text-text-secondary">
-              Backed by 15+ Years of Financial Expertise.
+              {t("Backed by 15+ Years of Financial Expertise.")}
             </p>
           </div>
         </div>

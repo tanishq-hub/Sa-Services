@@ -1,21 +1,7 @@
 import { type RefObject, useEffect, useState } from 'react';
 
-export function usePrefersReducedMotion(): boolean {
-  const [reduced, setReduced] = useState(() =>
-    typeof window !== 'undefined'
-      ? window.matchMedia('(prefers-reduced-motion: reduce)').matches
-      : false,
-  );
-
-  useEffect(() => {
-    const mq = window.matchMedia('(prefers-reduced-motion: reduce)');
-    const onChange = (event: MediaQueryListEvent) => setReduced(event.matches);
-    mq.addEventListener('change', onChange);
-    return () => mq.removeEventListener('change', onChange);
-  }, []);
-
-  return reduced;
-}
+import { useReducedMotion as usePrefersReducedMotion } from './preferences';
+export { usePrefersReducedMotion };
 
 export function useInViewOnce(
   ref: RefObject<Element | null>,

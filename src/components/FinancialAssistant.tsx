@@ -1,3 +1,4 @@
+import { useCopy } from '../hooks/useCopy';
 import { useEffect, useEffectEvent, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
@@ -11,7 +12,7 @@ import { CALCULATORS } from '../data/calculators';
 import { parseTrackingId, SERVICES_BY_CODE, serviceCodeFor } from '../../shared/tracking.mjs';
 import { containsSensitivePII } from '../utils/enquiryClient';
 import type { AssistantTarget } from '../utils/assistant';
-import { StaticRobotFallback } from './RobotHeroCanvas';
+import { StaticRobotFallback } from './StaticRobotFallback';
 import { BrandMark } from './BrandMark';
 import { AssistantForm, type FormKind } from './AssistantForm';
 import { EnquiryTracking } from './EnquiryTracking';
@@ -74,13 +75,15 @@ function interpret(text: string): Step {
 function Row({ icon: Icon, title, note, onClick, link }: {
   icon: LucideIcon; title: string; note?: string; onClick?: () => void; link?: string;
 }) {
-  const contents = <><Icon size={19} aria-hidden/><span>{title}{note && <small>{note}</small>}</span>
+  const t = useCopy();
+  const contents = <><Icon size={19} aria-hidden/><span>{t(title)}{note && <small>{t(note)}</small>}</span>
     {link ? <ArrowUpRight size={16} aria-hidden/> : <ChevronRight size={16} aria-hidden/>}</>;
   return link ? <a className="sa-row" href={link} target={link.startsWith('https') ? '_blank' : undefined} rel="noopener noreferrer">{contents}</a>
     : <button type="button" className="sa-row" onClick={onClick}>{contents}</button>;
 }
 
 export function FinancialAssistant({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const t = useCopy();
   const [steps, setSteps] = useState<Step[]>([home]);
   const [query, setQuery] = useState('');
   const [history, setHistory] = useState<{user:string; reply:string}[]>([]);
@@ -122,7 +125,7 @@ export function FinancialAssistant({ open, onOpenChange }: { open: boolean; onOp
   }
   const receive = useEffectEvent((event: Event) => {
     const action = (event as CustomEvent<{target: AssistantTarget; value: string}>).detail;
-    go(action.target, action.value);
+    if (action.target !== screen || action.value) go(action.target, action.value);
     onOpenChange(true);
   });
   useEffect(() => {
@@ -134,7 +137,7 @@ export function FinancialAssistant({ open, onOpenChange }: { open: boolean; onOp
     const element = dialog.current!;
     if (!open) {
       if (!element.open) return;
-      const timer = window.setTimeout(() => element.close(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260);
+      const timer = window.setTimeout(() => element.close(), document.documentElement.classList.contains('sa-reduce') ? 0 : 260);
       return () => window.clearTimeout(timer);
     }
     if (!element.open) element.showModal();
@@ -176,18 +179,18 @@ export function FinancialAssistant({ open, onOpenChange }: { open: boolean; onOp
 
   const contact = () => go('contact');
   return <>
-    <button type="button" className="sa-launcher" aria-label="Open SA Financial Assistant" aria-expanded={open}
+    <button type="button" className="sa-launcher" aria-label={t("Open SA Financial Assistant")} aria-expanded={open}
       onClick={() => onOpenChange(true)}><StaticRobotFallback portrait/></button>
     <dialog ref={dialog} className="sa-assistant" data-visible={open} aria-label="SA Financial Assistant"
       onCancel={e => { e.preventDefault(); onOpenChange(false); }}
       onClick={e => { if (e.target === dialog.current) onOpenChange(false); }}>
       <div className="sa-shell">
         <header className="sa-chat-head">
-          {screen !== 'menu' && <button type="button" aria-label="Back" onClick={back}><ArrowLeft size={20}/></button>}
+          {screen !== 'menu' && <button type="button" aria-label={t("Back")} onClick={back}><ArrowLeft size={20}/></button>}
           <BrandMark layout="monogram" size={34} />
           <div><strong>SA Financial Assistant</strong><small>SA Services</small></div>
-          <button type="button" aria-label="Restart conversation" onClick={reset}><RotateCcw size={17}/></button>
-          <button type="button" aria-label="Close assistant" onClick={() => onOpenChange(false)}><X size={21}/></button>
+          <button type="button" aria-label={t("Restart conversation")} onClick={reset}><RotateCcw size={17}/></button>
+          <button type="button" aria-label={t("Close assistant")} onClick={() => onOpenChange(false)}><X size={21}/></button>
         </header>
         <div className="sa-scroll" ref={scroll}>
           {history.length > 0 && <div className="sa-conversation" role="log" aria-label="Conversation history">
@@ -197,50 +200,50 @@ export function FinancialAssistant({ open, onOpenChange }: { open: boolean; onOp
             <div className="sa-view" key={steps.length + screen + value}>
               {screen === 'menu' && <>
                 <div className="sa-welcome">
-                  <h2>Welcome to SA Service.</h2>
-                  <p>Your financial journey, simplified. How can we assist you today?</p>
+                  <h2>{t("Welcome to SA Service.")}</h2>
+                  <p>{t("Your financial journey, simplified. How can we assist you today?")}</p>
                 </div>
                 <div className="sa-options">
                   {menu.map(([key,title,Icon]) => <button type="button" key={key} onClick={() => go(key)}>
                     <span><Icon size={key === 'track' ? 21 : 19} aria-hidden/></span>
-                    <strong>{title}</strong>
+                    <strong>{t(title)}</strong>
                     {key === 'track' ? <ArrowUpRight size={22} aria-hidden/> : <ChevronRight size={16} aria-hidden/>}
                   </button>)}
                 </div>
               </>}
               {screen === 'services' && <>
-                <h2>Explore Financial Services</h2>
-                <p>Choose a service to see the requirements and next steps.</p>
+                <h2>{t("Explore Financial Services")}</h2>
+                <p>{t("Choose a service to see the requirements and next steps.")}</p>
                 {SERVICES.map(s => <Row key={s.id} title={s.value} icon={icons[serviceCodeFor(s.value)] || BriefcaseBusiness} onClick={() => go('detail', s.value)}/>)}
                 <Row icon={Search} title="Find Financial Services" onClick={() => visit('/finder')}/>
                 <Row icon={ClipboardList} title="Required Documents" onClick={() => visit('/documents')}/>
                 <Row icon={Landmark} title="Compare Loans" onClick={() => visit('/compare')}/>
               </>}
               {screen === 'detail' && service && <>
-                <h2>{service.value}</h2><p>{service.description}</p>
+                <h2>{t(service.value)}</h2><p>{t(service.description)}</p>
                 {[['General eligibility', service.eligibility], ['Typical documents', service.documents]].map(([label,items]) =>
-                  <details key={String(label)}><summary>{label}</summary><ul>{(items as string[]).map(item => <li key={item}>{item}</li>)}</ul></details>)}
-                <button className="sa-primary" onClick={() => go('enquiry', value)}>Submit Enquiry <ArrowUpRight size={16}/></button>
+                  <details key={String(label)}><summary>{t(String(label))}</summary><ul>{(items as string[]).map(item => <li key={item}>{item}</li>)}</ul></details>)}
+                <button className="sa-primary" onClick={() => go('enquiry', value)}>{t("Submit Enquiry")} <ArrowUpRight size={16}/></button>
                 <Row icon={CalendarDays} title="Book a Consultation" onClick={() => go('consultation',value)}/>
                 <Row icon={Calculator} title={service.calculatorLabel} onClick={() => visit('/tools?calc=' + service.calculatorId)}/>
                 <Row icon={FileText} title="View Full Service" onClick={() => visit('/services/' + service.slug)}/>
               </>}
               {screen === 'calculators' && <>
-                <h2>Financial Calculators</h2>
-                <p>Open a calculator to adjust its assumptions. Estimates use your inputs and do not guarantee returns or approval.</p>
+                <h2>{t("Financial Calculators")}</h2>
+                <p>{t("Open a calculator to adjust its assumptions. Estimates use your inputs and do not guarantee returns or approval.")}</p>
                 <Row icon={ClipboardList} title="Check Loan Eligibility" onClick={() => visit('/eligibility')}/>
                 {CALCULATORS.map(c => <Row key={c.id} icon={Calculator} title={c.label} note={c.subtitle} onClick={() => visit('/tools?calc=' + c.id)}/>)}
               </>}
               {screen === 'faq' && <>
-                <h2>Frequently Asked Questions</h2>
+                <h2>{t("Frequently Asked Questions")}</h2>
                 {faq.map(({question,answer},i) => <details key={question} open={value === String(i)}>
-                  <summary>{question}</summary><p>{answer}</p>
-                  <button className="sa-link" onClick={() => go(faqTargets[i])}>{menu.find(m => m[0] === faqTargets[i])?.[1] || 'Forgot Tracking ID'} →</button>
+                  <summary>{t(question)}</summary><p>{t(answer)}</p>
+                  <button className="sa-link" onClick={() => go(faqTargets[i])}>{t(menu.find(m => m[0] === faqTargets[i])?.[1] || 'Forgot Tracking ID')} →</button>
                 </details>)}
               </>}
               {(screen === 'contact' || screen === 'help' || (screen === 'detail' && !service)) && <>
-                <h2>Contact Our Team</h2>
-                {screen !== 'contact' && <p>I don’t have a reliable answer for that. Our team can help with your specific question.</p>}
+                <h2>{t("Contact Our Team")}</h2>
+                {screen !== 'contact' && <p>{t("I don’t have a reliable answer for that. Our team can help with your specific question.")}</p>}
                 <p>{CONTACT_INFO.hours}</p>
                 <Row icon={Headphones} title="Request a callback" onClick={() => go('callback')}/>
                 {contactLinks.phone && <Row icon={Phone} title="Call SA Service" note={contactLinks.phone} link={'tel:' + contactLinks.phone.replace(/\s/g,'')}/>}
@@ -258,11 +261,11 @@ export function FinancialAssistant({ open, onOpenChange }: { open: boolean; onOp
           </div>
         </div>
         <footer className="sa-compose">
-          {screen !== 'menu' && <button className="sa-main-menu" onClick={() => go('menu')}><House size={14}/> Back to Main Menu</button>}
+          {screen !== 'menu' && <button className="sa-main-menu" onClick={() => go('menu')}><House size={14}/> {t("Back to Main Menu")}</button>}
           {warning && <p role="alert">{warning}</p>}
           <form onSubmit={ask}>
-            <input aria-label="Ask SA Financial Assistant" placeholder="Ask a question or enter an ID" value={query} onChange={e => setQuery(e.target.value)} maxLength={180} autoComplete="off"/>
-            <button type="submit" disabled={!query.trim()} aria-label="Send message"><ArrowUp size={20}/></button>
+            <input aria-label={t("Ask SA Financial Assistant")} placeholder={t("Ask a question or enter an ID")} value={query} onChange={e => setQuery(e.target.value)} maxLength={180} autoComplete="off"/>
+            <button type="submit" disabled={!query.trim()} aria-label={t("Send message")}><ArrowUp size={20}/></button>
           </form>
         </footer>
       </div>

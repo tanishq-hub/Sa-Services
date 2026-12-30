@@ -1,6 +1,9 @@
+import { useCopy } from '../hooks/useCopy';
 import { useMemo, useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { RotateCcw } from 'lucide-react';
+import { LoanTimeline, Trend } from '../components/PlanCharts';
+import { ReportActions } from '../components/ReportActions';
+import { Wallet, Scale, Bookmark, RotateCcw } from 'lucide-react';
 import { PageShell } from '../components/PageShell';
 import {
   calculateBalanceTransfer,
@@ -26,13 +29,14 @@ function DonutChart({
   primaryLabel: string;
   secondaryLabel: string;
 }) {
+  const t = useCopy();
   const clamped = Math.min(100, Math.max(0, primaryPercent));
   const radius = 54;
   const circumference = 2 * Math.PI * radius;
   const dashOffset = circumference * (1 - clamped / 100);
 
   return (
-    <div className="flex items-center gap-5">
+    <div className="flex flex-wrap items-center gap-5">
       <svg width="132" height="132" viewBox="0 0 132 132" className="shrink-0" aria-hidden="true">
         <circle cx="66" cy="66" r={radius} fill="none" stroke="#383838" strokeWidth="14" />
         <circle
@@ -66,20 +70,20 @@ function DonutChart({
           fontFamily="Inter, sans-serif"
           fontSize="10"
         >
-          {primaryLabel}
+          {t(primaryLabel)}
         </text>
       </svg>
-      <div className="space-y-2 text-body-sm">
+      <div className="min-w-0 space-y-2 text-body-sm">
         <div className="flex items-center gap-2">
           <span className="w-3 h-3 rounded-sm bg-mint-primary inline-block" />
           <span className="text-pure-white">
-            {primaryLabel}: {clamped}%
+            {t(primaryLabel)}: {clamped}%
           </span>
         </div>
         <div className="flex items-center gap-2">
           <span className="w-3 h-3 rounded-sm bg-pure-white/30 inline-block" />
           <span className="text-pure-white/80">
-            {secondaryLabel}: {100 - clamped}%
+            {t(secondaryLabel)}: {100 - clamped}%
           </span>
         </div>
       </div>
@@ -88,6 +92,7 @@ function DonutChart({
 }
 
 export function ToolsHubPage() {
+  const t = useCopy();
   const [searchParams, setSearchParams] = useSearchParams();
   const initialParam = searchParams.get('calc') as CalculatorKey | null;
   const activeMeta = CALCULATORS.find((c) => c.id === initialParam) ?? CALCULATORS[0];
@@ -125,6 +130,7 @@ export function ToolsHubPage() {
     setCompounding(1);
   }
 
+  const upfront = Math.min(amount,lumpSumPrepay);
   const output = useMemo(() => {
     switch (selectedId) {
       case 'eligibility': {
@@ -143,7 +149,7 @@ export function ToolsHubPage() {
         };
       }
       case 'prepayment': {
-        const res = calculatePrepaymentSavings(amount, rate, tenure, extraMonthly, lumpSumPrepay);
+        const res = calculatePrepaymentSavings(amount, rate, tenure, extraMonthly, upfront);
         const savedPct =
           res.baseTotalInterest > 0
             ? Math.round((res.interestSaved / res.baseTotalInterest) * 100)
@@ -270,7 +276,7 @@ export function ToolsHubPage() {
         };
       }
     }
-  }, [selectedId, amount, rate, tenure, existingEmi, extraMonthly, lumpSumPrepay, newRate, switchFee, compounding]);
+  }, [selectedId, amount, rate, tenure, existingEmi, extraMonthly, upfront, newRate, switchFee, compounding]);
 
   const amountLabel =
     selectedId === 'eligibility'
@@ -288,6 +294,19 @@ export function ToolsHubPage() {
         ? 'Expected Annual Return / Rate (%)'
         : 'Annual Interest Rate (%)';
 
+  const inputs = [[amountLabel,formatINR(amount)],[rateLabel,rate+'%'],['Duration (Years)',String(tenure)]];
+  if(selectedId==='eligibility') inputs.push(['Existing Monthly EMI Obligations (₹)',formatINR(existingEmi)]);
+  if(selectedId==='prepayment') inputs.push(['Extra Monthly Payment (₹)',formatINR(extraMonthly)],['Paid before month one',formatINR(upfront)]);
+  if(selectedId==='balance-transfer') inputs.push(['Proposed New Rate (%)',newRate+'%'],['Processing / Switching Fee (%)',switchFee+'%']);
+  const investment = meta.group === 'investment' && Array.from({length:tenure+1},(_,year)=>{
+    const recurring = selectedId==='sip' || selectedId==='rd';
+    if(!year) return recurring ? [0,0] : [amount,amount];
+    const result = selectedId==='sip' ? calculateSipReturns(amount,rate,year)
+      : selectedId==='rd' ? calculateRdReturns(amount,rate,year)
+      : selectedId==='lumpsum' ? calculateLumpsumReturns(amount,rate,year)
+      : calculateFdReturns(amount,rate,year,selectedId==='fd'?4:compounding);
+    return [result.investedAmount,result.totalValue];
+  });
   return (
     <PageShell
       title="Financial Calculator Hub"
@@ -296,11 +315,15 @@ export function ToolsHubPage() {
       heading="Financial Calculator Hub"
       subtitle="Model loan EMIs, eligibility, prepayments, balance transfers, and investment returns with transparent assumptions."
     >
-      {/* Calculator Category Selector */}
+      <nav className="pl-tabs" aria-label={t('Financial Tools')}>
+        <Link className="pl-btn" to="/plan"><Wallet size={17}/>{t('Money planner')}</Link>
+        <Link className="pl-btn" to="/compare"><Scale size={17}/>{t('Compare loan offers')}</Link>
+        <Link className="pl-btn" to="/plan?tool=saved"><Bookmark size={17}/>{t('Saved plans')}</Link>
+      </nav>
       <div className="space-y-4 mb-8">
         <div>
           <p className="font-headline text-label-md uppercase tracking-wider text-text-secondary mb-2">
-            Loan Calculators
+            {t("Loan Calculators")}
           </p>
           <div className="flex flex-wrap gap-2">
             {CALCULATORS.filter((c) => c.group === 'loan').map((calc) => (
@@ -314,7 +337,7 @@ export function ToolsHubPage() {
                     : 'bg-pure-white border border-border-subtle text-charcoal hover:border-mint-deep'
                 }`}
               >
-                {calc.label}
+                {t(calc.label)}
               </button>
             ))}
           </div>
@@ -322,7 +345,7 @@ export function ToolsHubPage() {
 
         <div>
           <p className="font-headline text-label-md uppercase tracking-wider text-text-secondary mb-2">
-            Investment Calculators
+            {t("Investment Calculators")}
           </p>
           <div className="flex flex-wrap gap-2">
             {CALCULATORS.filter((c) => c.group === 'investment').map((calc) => (
@@ -336,7 +359,7 @@ export function ToolsHubPage() {
                     : 'bg-pure-white border border-border-subtle text-charcoal hover:border-mint-deep'
                 }`}
               >
-                {calc.label}
+                {t(calc.label)}
               </button>
             ))}
           </div>
@@ -344,12 +367,12 @@ export function ToolsHubPage() {
       </div>
 
       {/* Active Calculator Surface */}
-      <div className="bg-pure-white border border-border-subtle rounded-2xl p-6 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+      <div className="bg-pure-white border border-border-subtle rounded-2xl p-4 sm:p-6 md:p-10 grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         <div className="lg:col-span-7 space-y-6">
           <div className="flex items-start justify-between gap-4 border-b border-border-subtle pb-4">
             <div>
-              <h2 className="font-headline text-headline-md text-charcoal">{meta.label}</h2>
-              <p className="font-body text-body-sm text-text-secondary mt-1">{meta.subtitle}</p>
+              <h2 className="font-headline text-headline-md text-charcoal">{t(meta.label)}</h2>
+              <p className="font-body text-body-sm text-text-secondary mt-1">{t(meta.subtitle)}</p>
             </div>
             <button
               type="button"
@@ -357,7 +380,7 @@ export function ToolsHubPage() {
               className="inline-flex items-center gap-1.5 rounded-full border border-border-subtle hover:border-charcoal px-3.5 py-1.5 font-body text-label-sm text-charcoal shrink-0 cursor-pointer"
             >
               <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-              <span>Reset</span>
+              <span>{t("Reset")}</span>
             </button>
           </div>
 
@@ -368,7 +391,7 @@ export function ToolsHubPage() {
             min={meta.group === 'investment' ? 500 : 10000}
             max={meta.maxAmount}
             step={meta.stepAmount}
-            onChange={setAmount}
+            onChange={value => {setAmount(value); if(selectedId==="prepayment") setLumpSumPrepay(previous=>Math.min(previous,value));}}
           />
 
           <SliderInput
@@ -417,10 +440,10 @@ export function ToolsHubPage() {
               <SliderInput
                 id="hub-lumpsum-prepay"
                 label="One-Time Lump-Sum Prepayment (₹)"
-                value={lumpSumPrepay}
+                value={upfront}
                 min={0}
-                max={5000000}
-                step={25000}
+                max={amount}
+                step={Math.min(amount,25000)}
                 onChange={setLumpSumPrepay}
               />
             </div>
@@ -452,7 +475,7 @@ export function ToolsHubPage() {
           {selectedId === 'compound-interest' && (
             <div>
               <label className="block font-body text-label-md text-charcoal mb-2">
-                Compounding Frequency
+                {t("Compounding Frequency")}
               </label>
               <div className="flex flex-wrap gap-2">
                 {[
@@ -471,7 +494,7 @@ export function ToolsHubPage() {
                         : 'bg-off-white border border-border-subtle text-charcoal'
                     }`}
                   >
-                    {opt.label}
+                    {t(opt.label)}
                   </button>
                 ))}
               </div>
@@ -479,16 +502,15 @@ export function ToolsHubPage() {
           )}
 
           <p className="font-body text-body-sm text-text-secondary bg-off-white border border-border-subtle rounded-lg p-3">
-            Disclaimer: Figures displayed are mathematical estimates for planning only and do not
-            constitute a formal sanction, rate commitment, or regulated investment advice.
+            {t("Disclaimer: Figures displayed are mathematical estimates for planning only and do not constitute a formal sanction, rate commitment, or regulated investment advice.")}
           </p>
         </div>
 
         {/* Result & Visualization Panel */}
-        <div className="lg:col-span-5 bg-charcoal text-pure-white rounded-2xl p-6 md:p-7 space-y-6">
+        <div className="lg:col-span-5 min-w-0 [overflow-wrap:anywhere] bg-charcoal text-pure-white rounded-2xl p-4 sm:p-6 md:p-7 space-y-6">
           <div>
             <span className="font-body text-label-md uppercase tracking-wider text-pure-white/70 block">
-              {output.headlineLabel}
+              {t(output.headlineLabel)}
             </span>
             <div className="font-body font-semibold text-[32px] md:text-[40px] leading-tight text-mint-primary tabular-nums mt-1">
               {output.headlineValue}
@@ -503,9 +525,9 @@ export function ToolsHubPage() {
 
           <div className="border-t border-pure-white/15 pt-4 space-y-2.5">
             {output.rows.map(([label, val]) => (
-              <div key={label} className="flex justify-between font-body text-body-sm md:text-body-md">
-                <span className="text-pure-white/75">{label}</span>
-                <span className="text-pure-white font-medium tabular-nums">{val}</span>
+              <div key={label} className="flex flex-wrap justify-between gap-x-3 font-body text-body-sm md:text-body-md">
+                <span className="text-pure-white/75">{t(label)}</span>
+                <span className="text-pure-white font-medium tabular-nums">{t(val).replace(/(months|years)$/,t)}</span>
               </div>
             ))}
           </div>
@@ -515,17 +537,22 @@ export function ToolsHubPage() {
               to="/apply"
               className="flex-1 text-center rounded-full bg-mint-primary hover:bg-mint-deep hover:text-pure-white text-charcoal px-5 py-3 font-body text-label-lg font-medium transition-colors duration-state-change"
             >
-              Start Application
+              {t("Start Application")}
             </Link>
             <Link
               to="/#contact"
               className="flex-1 text-center rounded-full border border-pure-white/30 hover:border-mint-primary text-pure-white px-5 py-3 font-body text-label-lg transition-colors duration-state-change"
             >
-              Consult Advisor
+              {t("Consult Advisor")}
             </Link>
           </div>
         </div>
       </div>
+      <ReportActions title={meta.label} rows={[[output.headlineLabel,output.headlineValue],...inputs,...output.rows]}/>
+      {investment && <div className="pl-card"><Trend title="Investment growth" points={investment} labels={['Contributions','Projected value']}/></div>}
+      {(selectedId.endsWith('-emi') || selectedId === 'prepayment') &&
+        <LoanTimeline amount={amount} years={tenure} rate={rate} simulate={selectedId==='prepayment'}
+          extra={selectedId==='prepayment'?extraMonthly:0} upfront={selectedId==='prepayment'?upfront:0}/>}
     </PageShell>
   );
 }
@@ -541,34 +568,42 @@ interface SliderInputProps {
 }
 
 function SliderInput({ id, label, value, min, max, step, onChange }: SliderInputProps) {
+  const [draft,setDraft] = useState<string | null>(null);
+  const t = useCopy();
+  const invalid = draft!==null && (!draft || Number(draft)<min || Number(draft)>max || (id==='hub-tenure' && !Number.isInteger(Number(draft))));
   return (
     <div>
-      <div className="flex justify-between items-center mb-2 gap-3">
+      <div className="flex flex-wrap justify-between items-center mb-2 gap-3">
         <label htmlFor={id} className="font-body text-label-md text-charcoal font-medium">
-          {label}
+          {t(label)}
         </label>
         <input
           id={id}
           type="number"
           min={min}
           max={max}
-          step={step}
-          value={value}
-          onChange={(e) => {
-            const parsed = Number(e.target.value);
-            onChange(Number.isFinite(parsed) ? Math.max(min, parsed) : min);
+          aria-invalid={invalid}
+          step={id==='hub-tenure'?1:'any'}
+          value={draft ?? value}
+          onChange={e => {
+            const text = e.target.value;
+            setDraft(text);
+            const n = Number(text);
+            if (text && n>=min && n<=max && (id!=='hub-tenure' || Number.isInteger(n))) onChange(n);
           }}
+          onBlur={()=>setDraft(null)}
           className="w-32 text-right rounded-md border border-border-subtle bg-off-white text-charcoal px-3 py-1.5 font-body text-body-sm tabular-nums"
         />
       </div>
+      {invalid && <p className="pl-note" role="alert">{t("Enter a value in range")} · {min} – {max}</p>}
       <input
         type="range"
         min={min}
         max={max}
-        step={step}
+        step={step < 1 ? 0.01 : step}
         value={Math.min(max, Math.max(min, value))}
         onChange={(e) => onChange(Number(e.target.value))}
-        aria-label={label}
+        aria-label={t(label)}
         className="mint-slider"
       />
     </div>

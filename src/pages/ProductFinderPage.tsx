@@ -1,3 +1,4 @@
+import { useCopy } from '../hooks/useCopy';
 import { useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, Compass } from 'lucide-react';
@@ -6,6 +7,7 @@ import { QuickEnquiryForm } from '../components/QuickEnquiryForm';
 import { SERVICES } from '../data/consultancy';
 
 export function ProductFinderPage() {
+  const t = useCopy();
   const [objective, setObjective] = useState<'borrowing' | 'protection' | 'wealth' | 'corporate'>(
     'borrowing',
   );
@@ -74,7 +76,7 @@ export function ProductFinderPage() {
                       : 'border-border-subtle bg-off-white text-charcoal'
                   }`}
                 >
-                  {opt.label}
+                  {t(opt.label)}
                 </button>
               ))}
             </div>
@@ -92,9 +94,9 @@ export function ProductFinderPage() {
                 }
                 className="rounded-lg border border-border-subtle bg-off-white px-4 py-2.5 font-body text-body-md"
               >
-                <option value="salaried">Salaried Individual</option>
-                <option value="self-employed">Self-Employed Professional</option>
-                <option value="business">Business Owner / Corporate</option>
+                <option value="salaried">{t("Salaried Individual")}</option>
+                <option value="self-employed">{t("Self-Employed Professional")}</option>
+                <option value="business">{t("Business Owner / Corporate")}</option>
               </select>
             </label>
 
@@ -136,7 +138,7 @@ export function ProductFinderPage() {
                       : 'bg-off-white border border-border-subtle text-charcoal'
                   }`}
                 >
-                  {opt.label}
+                  {t(opt.label)}
                 </button>
               ))}
             </div>
@@ -165,16 +167,16 @@ export function ProductFinderPage() {
                 >
                   <div className="flex items-center justify-between">
                     <span className="font-headline text-title-md text-pure-white">
-                      {service.number} — {service.value}
+                      {service.number} — {t(service.value)}
                     </span>
                   </div>
-                  <p className="font-body text-body-sm text-pure-white/75">{service.description}</p>
+                  <p className="font-body text-body-sm text-pure-white/75">{t(service.description)}</p>
                   <div className="flex flex-wrap gap-3 pt-1">
                     <Link
                       to={`/services/${service.slug}`}
                       className="font-body text-label-md text-mint-primary hover:underline inline-flex items-center gap-1"
                     >
-                      <span>View Service</span>
+                      <span>{t("View Service")}</span>
                       <ArrowRight className="w-3.5 h-3.5" />
                     </Link>
                     <Link
@@ -193,7 +195,7 @@ export function ProductFinderPage() {
             to="/#contact"
             className="block text-center rounded-full bg-mint-primary hover:bg-mint-deep hover:text-pure-white text-charcoal px-6 py-3.5 font-body text-label-lg font-medium transition-colors"
           >
-            Speak to a Consultant
+            {t("Speak to a Consultant")}
           </Link>
 
           <QuickEnquiryForm

@@ -1,3 +1,5 @@
+import { useCopy } from '../hooks/useCopy';
+import { useReducedMotion } from '../hooks/preferences';
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Activity, ArrowRight, Compass, Handshake, Lightbulb } from 'lucide-react';
@@ -63,6 +65,7 @@ function easeInOutCubic(t: number): number {
 }
 
 export function FinancialJourneySection() {
+  const t = useCopy();
   const sectionRef = useRef<HTMLElement | null>(null);
   const desktopPathRef = useRef<SVGPathElement | null>(null);
   const hasPlayedRef = useRef(false);
@@ -71,6 +74,7 @@ export function FinancialJourneySection() {
   const mobileLength = 420;
 
   // Normalized progress [0..1] along the S-path (and mobile vertical timeline)
+  const reduceMotion = useReducedMotion();
   const [lineFraction, setLineFraction] = useState(0);
   const [activeMilestone, setActiveMilestone] = useState(0);
   const [ctaVisible, setCtaVisible] = useState(false);
@@ -81,8 +85,7 @@ export function FinancialJourneySection() {
       if (measured > 0) setDesktopLength(measured);
     }
 
-    const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
-    if (reducedMotionQuery.matches) {
+    if (reduceMotion) {
       hasPlayedRef.current = true;
       setLineFraction(1);
       setActiveMilestone(4);
@@ -98,22 +101,22 @@ export function FinancialJourneySection() {
 
       const startTime = performance.now();
 
-      // Exact sequential timing schedule (ms):
-      // 0 - 300: Step 01 initial activation
-      // 300 - 1800: Line stretches Step 01 -> Step 02 (1.5s)
-      // 1800 - 2200: Pause at Step 02 (400ms)
-      // 2200 - 3700: Line stretches Step 02 -> Step 03 (1.5s)
-      // 3700 - 4100: Pause at Step 03 (400ms)
-      // 4100 - 5600: Line stretches Step 03 -> Step 04 (1.5s)
-      // 5600 - 6000: Step 04 active & Get Started CTA reveal (400ms)
-      const T1_ACTIVATE = 300;
-      const T2_START = 300;
-      const T2_END = 1800;
-      const T3_START = 2200;
-      const T3_END = 3700;
-      const T4_START = 4100;
-      const T4_END = 5600;
-      const T_CTA = 5650;
+      // Fast sequential timing schedule (ms, ~1.65s total):
+      // 0 - 80: Step 01 initial activation
+      // 80 - 530: Line stretches Step 01 -> Step 02 (450ms)
+      // 530 - 620: Brief beat at Step 02 (90ms)
+      // 620 - 1070: Line stretches Step 02 -> Step 03 (450ms)
+      // 1070 - 1160: Brief beat at Step 03 (90ms)
+      // 1160 - 1610: Line stretches Step 03 -> Step 04 (450ms)
+      // 1610 - 1650: Step 04 active & Get Started CTA reveal
+      const T1_ACTIVATE = 80;
+      const T2_START = 80;
+      const T2_END = 530;
+      const T3_START = 620;
+      const T3_END = 1070;
+      const T4_START = 1160;
+      const T4_END = 1610;
+      const T_CTA = 1650;
 
       const stepFrame = (now: number) => {
         const elapsed = now - startTime;
@@ -166,7 +169,7 @@ export function FinancialJourneySection() {
           observer.disconnect();
         }
       },
-      { threshold: 0.25 },
+      { threshold: 0.15 },
     );
 
     if (sectionRef.current) {
@@ -177,7 +180,7 @@ export function FinancialJourneySection() {
       observer.disconnect();
       if (rafId) cancelAnimationFrame(rafId);
     };
-  }, []);
+  }, [reduceMotion]);
 
   const desktopDashOffset = desktopLength * (1 - lineFraction);
   const mobileFraction =
@@ -214,18 +217,18 @@ export function FinancialJourneySection() {
             id="journey-heading"
             className="font-headline font-medium text-headline-lg text-charcoal"
           >
-            Discover. Connect.{' '}
+            {t("Discover. Connect.")}{' '}
             <AnimatedScriptText
               active={activeMilestone >= 1}
-              delayMs={150}
-              durationMs={1150}
+              delayMs={50}
+              durationMs={650}
               className="text-section-script text-script-green"
             >
-              Resolve.
+              {t("Resolve.")}
             </AnimatedScriptText>
           </h2>
           <p className="font-body text-body-md text-text-secondary mt-2.5">
-            Your financial journey made simpler.
+            {t("Your financial journey made simpler.")}
           </p>
         </div>
 
@@ -341,12 +344,12 @@ export function FinancialJourneySection() {
             return (
               <div
                 key={step.number}
-                className={`relative transition-all duration-300 ease-out ${
+                className={`relative transition-all duration-200 ease-out ${
                   active ? 'opacity-100 translate-y-0' : 'opacity-45 translate-y-1.5'
                 }`}
               >
                 <div
-                  className={`absolute -left-11 top-1 w-10 h-10 rounded-full flex items-center justify-center transition-all duration-300 ${
+                  className={`absolute -left-11 top-1 w-10 h-10 rounded-full flex items-center justify-center transition-all duration-200 ${
                     active
                       ? 'bg-charcoal shadow-[0_0_0_6px_rgba(108,227,163,0.3)]'
                       : 'bg-charcoal/65'
@@ -369,10 +372,10 @@ export function FinancialJourneySection() {
                     <span className="font-body text-label-md text-mint-deep font-semibold mr-1.5 tabular-nums">
                       {step.number} —
                     </span>
-                    {step.title}
+                    {t(step.title)}
                   </h3>
                   <p className="font-body text-body-sm text-text-secondary mt-1">
-                    {step.description}
+                    {t(step.description)}
                   </p>
                 </div>
               </div>
@@ -382,7 +385,7 @@ export function FinancialJourneySection() {
 
         {/* Get Started CTA Revealed After Final Milestone */}
         <div
-          className={`mt-10 md:mt-14 text-center transition-all duration-400 ease-out ${
+          className={`mt-10 md:mt-14 text-center transition-all duration-200 ease-out ${
             ctaVisible ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-2 pointer-events-none'
           }`}
         >
@@ -390,7 +393,7 @@ export function FinancialJourneySection() {
             to="/eligibility"
             className="inline-flex items-center gap-2 rounded-full bg-charcoal hover:bg-charcoal/90 text-pure-white px-8 py-3.5 font-body text-label-lg transition-colors duration-state-change"
           >
-            <span>Get Started</span>
+            <span>{t("Get Started")}</span>
             <ArrowRight className="w-4 h-4 text-mint-primary" aria-hidden="true" />
           </Link>
         </div>
@@ -407,20 +410,21 @@ interface DesktopMilestoneProps {
 }
 
 function DesktopMilestone({ step, active, dotStyle, contentClassName }: DesktopMilestoneProps) {
+  const t = useCopy();
   const Icon = step.icon;
 
   return (
     <>
       <div
         style={dotStyle}
-        className={`absolute -translate-x-1/2 -translate-y-1/2 w-12 h-12 lg:w-14 lg:h-14 rounded-full flex items-center justify-center transition-all duration-300 ease-out ${
+        className={`absolute -translate-x-1/2 -translate-y-1/2 w-12 h-12 lg:w-14 lg:h-14 rounded-full flex items-center justify-center transition-all duration-200 ease-out ${
           active
             ? 'bg-charcoal scale-100 opacity-100 shadow-[0_0_0_8px_rgba(108,227,163,0.3)]'
             : 'bg-charcoal/65 scale-95 opacity-70'
         }`}
       >
         <Icon
-          className={`w-5 h-5 lg:w-6 lg:h-6 transition-colors duration-300 ${
+          className={`w-5 h-5 lg:w-6 lg:h-6 transition-colors duration-200 ${
             active ? 'text-mint-primary' : 'text-pure-white/75'
           }`}
           aria-hidden="true"
@@ -428,7 +432,7 @@ function DesktopMilestone({ step, active, dotStyle, contentClassName }: DesktopM
       </div>
 
       <div
-        className={`absolute transition-all duration-300 ease-out ${contentClassName} ${
+        className={`absolute transition-all duration-200 ease-out ${contentClassName} ${
           active ? 'opacity-100 translate-y-0' : 'opacity-50 translate-y-1.5'
         }`}
       >
@@ -443,10 +447,10 @@ function DesktopMilestone({ step, active, dotStyle, contentClassName }: DesktopM
             <span className="font-body text-label-md text-mint-deep font-semibold mr-1.5 tabular-nums">
               {step.number} —
             </span>
-            {step.title}
+            {t(step.title)}
           </h3>
           <p className="font-body text-body-sm text-text-secondary mt-1 relative z-10">
-            {step.description}
+            {t(step.description)}
           </p>
         </div>
       </div>

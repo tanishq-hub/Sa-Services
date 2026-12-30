@@ -1,3 +1,4 @@
+import { useCopy } from '../hooks/useCopy';
 import { useRef, useState } from 'react';
 import { Plus } from 'lucide-react';
 import { FAQ_ITEMS, WHY_CHOOSE_ITEMS } from '../data/consultancy';
@@ -5,6 +6,7 @@ import { useInViewOnce } from '../hooks/useMotion';
 import { AnimatedScriptText, LineStretch, MaskedLine, Reveal } from './Motion';
 
 export function StatementBanner() {
+  const t = useCopy();
   const bannerRef = useRef<HTMLElement | null>(null);
   const inView = useInViewOnce(bannerRef, 0.25);
 
@@ -12,7 +14,7 @@ export function StatementBanner() {
     <section ref={bannerRef} className="py-6 md:py-8 text-center">
       <Reveal active={inView} durationMs={750} y={12}>
         <p className="font-display font-medium text-display-xl text-charcoal">
-          Trust <span className="text-mint-deep mx-1.5 md:mx-3">·</span> Plan{' '}
+          {t("Trust")} <span className="text-mint-deep mx-1.5 md:mx-3">·</span> {t("Plan")}{' '}
           <span className="text-mint-deep mx-1.5 md:mx-3">·</span>{' '}
           <AnimatedScriptText
             active={inView}
@@ -20,7 +22,7 @@ export function StatementBanner() {
             durationMs={1150}
             className="text-section-script text-script-green"
           >
-            Prosper.
+            {t("Prosper.")}
           </AnimatedScriptText>
         </p>
       </Reveal>
@@ -29,6 +31,7 @@ export function StatementBanner() {
 }
 
 export function TrustAndFaqSection() {
+  const t = useCopy();
   const [openFaqIndex, setOpenFaqIndex] = useState<number | null>(0);
   const whyRef = useRef<HTMLElement | null>(null);
   const faqRef = useRef<HTMLElement | null>(null);
@@ -40,7 +43,7 @@ export function TrustAndFaqSection() {
       {/* 20 / Why Choose SA Service */}
       <section ref={whyRef} className="py-12 md:py-16 border-b border-border-subtle">
         <h2 className="font-headline font-medium text-headline-lg text-charcoal mb-8 md:mb-10">
-          <MaskedLine active={whyInView}>Why Choose SA Services</MaskedLine>
+          <MaskedLine active={whyInView}>{t("Why Choose SA Services")}</MaskedLine>
         </h2>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
           {WHY_CHOOSE_ITEMS.map((item, idx) => (
@@ -51,10 +54,10 @@ export function TrustAndFaqSection() {
                 </span>
                 <div className="min-w-0 flex-1">
                   <h3 className="font-headline font-medium text-title-lg text-charcoal">
-                    {item.title}
+                    {t(item.title)}
                   </h3>
                   <p className="font-body text-body-sm text-text-secondary mt-1 mb-4">
-                    {item.description}
+                    {t(item.description)}
                   </p>
                   <LineStretch
                     active={whyInView}
@@ -76,11 +79,11 @@ export function TrustAndFaqSection() {
       >
         <div className="md:col-span-4">
           <h2 className="font-headline font-medium text-headline-lg text-charcoal">
-            <MaskedLine active={faqInView}>Frequently Asked Questions</MaskedLine>
+            <MaskedLine active={faqInView}>{t("Frequently Asked Questions")}</MaskedLine>
           </h2>
           <Reveal active={faqInView} delayMs={140} durationMs={600} y={10}>
             <p className="font-body text-body-md text-text-secondary mt-2">
-              Clear answers regarding our consultancy process, calculators, and application tracking.
+              {t("Clear answers regarding our consultancy process, calculators, and application tracking.")}
             </p>
           </Reveal>
         </div>
@@ -89,7 +92,7 @@ export function TrustAndFaqSection() {
           {FAQ_ITEMS.map((faq, idx) => {
             const isOpen = openFaqIndex === idx;
             return (
-              <Reveal key={faq.question} active={faqInView} delayMs={100 + idx * 70} durationMs={550} y={8}>
+              <Reveal key={t(faq.question)} active={faqInView} delayMs={100 + idx * 70} durationMs={550} y={8}>
                 <div className="py-5">
                   <button
                     type="button"
@@ -102,7 +105,7 @@ export function TrustAndFaqSection() {
                         isOpen ? 'text-mint-deep' : 'text-charcoal hover:text-mint-deep'
                       }`}
                     >
-                      {faq.question}
+                      {t(faq.question)}
                     </span>
                     <Plus
                       className={`w-5 h-5 shrink-0 transition-transform duration-300 sa-ease ${
@@ -118,7 +121,7 @@ export function TrustAndFaqSection() {
                   >
                     <div className="overflow-hidden">
                       <div className="pt-3 font-body text-body-md text-text-secondary">
-                        {faq.answer}
+                        {t(faq.answer)}
                       </div>
                     </div>
                   </div>

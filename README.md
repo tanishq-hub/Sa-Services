@@ -19,9 +19,11 @@ SA Services is a financial consultancy web platform established in **2018** and 
 ### Financial Tools & Automated Google Sheets Enquiry Management
 - **Financial Calculator Hub (`/tools` & home preview):** 13 loan and investment calculators running independently in the browser with Indian currency formatting (`₹`) and tabular numerals (`tabular-nums`).
 - **Loan Eligibility Checker (`/eligibility`):** Multi-step preliminary borrowing capacity estimator.
-- **Banking & Lender Directory (`/compare`):** Verified banking partner directory and active financial institution overview without invented interest rates.
+- **Loan comparison (`/compare`)** lets visitors edit two or three example offers for the same principal. It compares fixed monthly payments and one upfront percentage fee. The institution directory is separate from these estimates.
+- **Money planner (`/plan`)** shares inputs across the monthly budget, goal planner, emergency fund and personal financial health check. The score gives equal weight to savings, debt payments and reserve coverage against the visitor’s chosen targets.
+- **Reports and privacy**. PDF summaries and CSV repayment schedules are generated locally. WhatsApp opens only after preview and confirmation. Choosing Save on device stores up to 12 results in this browser. Anyone using that browser profile can view, compare or delete them at `/plan?tool=saved`.
 - **Smart Financial Product Finder (`/finder`):** Rule-based discovery questionnaire paired with a direct consultation form.
-- **Dynamic Document Checklist (`/documents`):** Service- and employment-profile checklists (no Aadhaar/PAN/bank credentials collected online).
+- **Document checklist (`/documents`)** lets visitors tick off items for their service and employment profile, then download a PDF with their progress. No documents are uploaded.
 - **Multi-Step Service Enquiry (`/apply`):** 5-step validated application & appointment workflow recording structured enquiries into Google Sheets.
 - **Automated Google Sheets Backend (`google-apps-script/Code.gs`, `server/enquiryService.mjs`, `api/enquiries.js`):**
   - Central spreadsheet **SA Service — Customer Enquiries** with automatic monthly tabs (`December 2026`, `January 2027`, etc.) in `Asia/Kolkata` timezone.

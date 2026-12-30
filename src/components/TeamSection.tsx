@@ -1,3 +1,4 @@
+import { useCopy } from '../hooks/useCopy';
 import { useRef, useState } from 'react';
 import { ArrowUpRight } from 'lucide-react';
 import type { TeamMember } from '../data/consultancy';
@@ -20,6 +21,7 @@ interface TeamSectionProps {
 const EASE_OUT_CUBIC_BEZIER = 'cubic-bezier(0.22, 1, 0.36, 1)';
 
 export function TeamSection({ members }: TeamSectionProps) {
+  const t = useCopy();
   const sectionRef = useRef<HTMLElement | null>(null);
   const entered = useInViewOnce(sectionRef, 0.18);
 
@@ -53,7 +55,7 @@ export function TeamSection({ members }: TeamSectionProps) {
           <div className="lg:col-span-7 space-y-5">
             <AnimatedSectionLabel active={entered} delayMs={40} durationMs={480}>
               <span className="inline-block font-body font-medium text-label-sm uppercase tracking-[0.16em] text-mint-deep">
-                BUILT ON EXPERIENCE. DEFINED BY TRUST.
+                {t("BUILT ON EXPERIENCE. DEFINED BY TRUST.")}
               </span>
             </AnimatedSectionLabel>
 
@@ -70,7 +72,7 @@ export function TeamSection({ members }: TeamSectionProps) {
 
               <span className="inline-block">
                 <MaskedLine active={entered} delayMs={260} durationMs={820}>
-                  Years of Financial Expertise.
+                  {t("Years of Financial Expertise.")}
                 </MaskedLine>
               </span>
             </h2>
@@ -89,7 +91,7 @@ export function TeamSection({ members }: TeamSectionProps) {
           <div className="lg:col-span-5 space-y-4">
             <h3 className="font-headline font-medium text-headline-md text-charcoal">
               <AnimatedHeading
-                lines={['A Legacy of Knowledge.', 'A Vision for Your']}
+                lines={['A Legacy of Knowledge.', 'A Vision for Your'].map(t)}
                 active={entered}
                 baseDelayMs={420}
                 staggerMs={140}
@@ -101,7 +103,7 @@ export function TeamSection({ members }: TeamSectionProps) {
                 durationMs={1150}
                 className="text-section-script text-script-green inline-block"
               >
-                Prosperity.
+                {t("Prosperity.")}
               </AnimatedScriptText>
             </h3>
 
@@ -111,9 +113,7 @@ export function TeamSection({ members }: TeamSectionProps) {
               durationMs={600}
               className="font-body text-body-md text-text-secondary"
             >
-              Established in 2018, SA Services is built upon over 15 years of professional industry
-              experience, bringing together financial knowledge, trusted guidance and comprehensive
-              solutions to support lasting financial success.
+              {t("Established in 2018, SA Services is built upon over 15 years of professional industry experience, bringing together financial knowledge, trusted guidance and comprehensive solutions to support lasting financial success.")}
             </AnimatedParagraph>
           </div>
         </div>
@@ -123,7 +123,7 @@ export function TeamSection({ members }: TeamSectionProps) {
           <div className="space-y-2.5">
             <AnimatedSectionLabel active={entered} delayMs={620} durationMs={480}>
               <span className="inline-block font-body font-medium text-label-sm uppercase tracking-[0.16em] text-mint-deep">
-                OUR PEOPLE
+                {t("OUR PEOPLE")}
               </span>
             </AnimatedSectionLabel>
             <h2
@@ -131,7 +131,7 @@ export function TeamSection({ members }: TeamSectionProps) {
               className="font-headline font-medium text-headline-lg text-charcoal"
             >
               <AnimatedHeading
-                lines={['The Expertise Behind', 'Your Financial']}
+                lines={['The Expertise Behind', 'Your Financial'].map(t)}
                 active={entered}
                 baseDelayMs={700}
                 staggerMs={130}
@@ -143,7 +143,7 @@ export function TeamSection({ members }: TeamSectionProps) {
                 durationMs={1150}
                 className="text-section-script text-script-green inline-block"
               >
-                Success.
+                {t("Success.")}
               </AnimatedScriptText>
             </h2>
           </div>
@@ -153,7 +153,7 @@ export function TeamSection({ members }: TeamSectionProps) {
             durationMs={600}
             className="font-body text-body-sm md:text-body-md text-text-secondary max-w-md"
           >
-            Meet the people behind our commitment to transparent, personalised financial solutions.
+            {t("Meet the people behind our commitment to transparent, personalised financial solutions.")}
           </AnimatedParagraph>
         </div>
 

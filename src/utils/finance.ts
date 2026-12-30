@@ -76,8 +76,7 @@ export function calculateLoanBreakdown(
     if (monthlyRate === 0) {
       monthlyEmi = principal / months;
     } else {
-      const factor = Math.pow(1 + monthlyRate, months);
-      monthlyEmi = (principal * monthlyRate * factor) / (factor - 1);
+      monthlyEmi = principal * monthlyRate / -Math.expm1(-months * Math.log1p(monthlyRate));
     }
   }
 
@@ -132,8 +131,7 @@ export function calculateLoanEligibility(
     if (monthlyRate === 0) {
       estimatedLoanCapacity = affordableMonthlyEmi * months;
     } else {
-      const factor = Math.pow(1 + monthlyRate, months);
-      estimatedLoanCapacity = (affordableMonthlyEmi * (factor - 1)) / (monthlyRate * factor);
+      estimatedLoanCapacity = affordableMonthlyEmi * -Math.expm1(-months * Math.log1p(monthlyRate)) / monthlyRate;
     }
   }
 
@@ -145,54 +143,37 @@ export function calculateLoanEligibility(
   };
 }
 
-export function calculatePrepaymentSavings(
-  principalInput: number,
-  annualRateInput: number,
-  tenureYearsInput: number,
-  extraMonthlyPaymentInput: number,
-  lumpSumPrepaymentInput = 0,
-): PrepaymentResult {
-  const principal = Math.max(0, Number.isFinite(principalInput) ? principalInput : 0);
-  const annualRate = Math.max(0, Number.isFinite(annualRateInput) ? annualRateInput : 0);
-  const tenureYears = Math.max(1, Number.isFinite(tenureYearsInput) ? tenureYearsInput : 1);
-  const extraMonthly = Math.max(
-    0,
-    Number.isFinite(extraMonthlyPaymentInput) ? extraMonthlyPaymentInput : 0,
-  );
-  const lumpSum = Math.max(
-    0,
-    Number.isFinite(lumpSumPrepaymentInput) ? lumpSumPrepaymentInput : 0,
-  );
-
-  const base = calculateLoanBreakdown(principal, annualRate, tenureYears);
-  const baseMonths = Math.round(tenureYears * 12);
-  const monthlyRate = annualRate / 12 / 100;
-
-  let balance = Math.max(0, principal - lumpSum);
-  let newMonths = 0;
-  let newTotalInterest = 0;
-
-  while (balance > 0.5 && newMonths < baseMonths + 120) {
-    const interest = balance * monthlyRate;
-    const payment = Math.min(balance + interest, base.monthlyEmi + extraMonthly);
-    if (payment <= interest && monthlyRate > 0) {
-      newMonths = baseMonths;
-      newTotalInterest = base.totalInterest;
-      break;
-    }
-    newTotalInterest += interest;
-    balance = balance + interest - payment;
-    newMonths += 1;
+// The lump sum is paid at month zero. Keep the original EMI and shorten the term.
+export function repaymentSchedule(principal: number, rate: number, years: number, extra = 0, upfront = 0) {
+  const base = calculateLoanBreakdown(principal, rate, years);
+  const months = Math.round(Math.max(1, years) * 12);
+  let balance = Math.max(0, base.principal - Math.max(0, upfront));
+  const rows = [];
+  for (let month = 1; month <= months && balance > 0; month++) {
+    const interest = balance * Math.max(0, rate) / 1200;
+    const due = base.monthlyEmi + Math.max(0, extra) - interest;
+    const principalPaid = month === months || balance - due < 0.000001 ? balance : due;
+    balance -= principalPaid;
+    rows.push({ month, payment: principalPaid + interest, principalPaid, interest, balance });
   }
+  return rows;
+}
 
+export function calculatePrepaymentSavings(
+  principal: number, annualRate: number, years: number, extraMonthly: number, lumpSum = 0,
+): PrepaymentResult {
+  const base = calculateLoanBreakdown(principal, annualRate, years);
+  const baseMonths = Math.round(Math.max(1, years) * 12);
+  const rows = repaymentSchedule(principal, annualRate, years, extraMonthly, lumpSum);
+  const newTotalInterest = rows.reduce((sum, row) => sum + row.interest, 0);
   return {
     baseEmi: base.monthlyEmi,
     baseTotalInterest: base.totalInterest,
     newTotalInterest,
     interestSaved: Math.max(0, base.totalInterest - newTotalInterest),
     baseMonths,
-    newMonths,
-    monthsSaved: Math.max(0, baseMonths - newMonths),
+    newMonths: rows.length,
+    monthsSaved: Math.max(0, baseMonths - rows.length),
   };
 }
 

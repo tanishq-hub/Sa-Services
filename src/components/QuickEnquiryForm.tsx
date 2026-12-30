@@ -1,3 +1,4 @@
+import { useCopy } from '../hooks/useCopy';
 import { TrackingConfirmation } from '../components/TrackingConfirmation';
 import { type FormEvent, useEffect, useState } from 'react';
 import { SERVICES } from '../data/consultancy';
@@ -25,6 +26,7 @@ export function QuickEnquiryForm({
   subtitle = 'Share your contact details and our consultancy team will get in touch.',
   initialMessage = '',
 }: QuickEnquiryFormProps) {
+  const t = useCopy();
   const [fullName, setFullName] = useState('');
   const [mobile, setMobile] = useState('');
   const [email, setEmail] = useState('');
@@ -115,8 +117,8 @@ export function QuickEnquiryForm({
   return (
     <div className="bg-pure-white border border-border-subtle rounded-2xl p-6 md:p-8 space-y-4">
       <div>
-        <h2 className="font-headline text-headline-md text-charcoal">{heading}</h2>
-        <p className="font-body text-body-sm text-text-secondary mt-1">{subtitle}</p>
+        <h2 className="font-headline text-headline-md text-charcoal">{t(heading)}</h2>
+        <p className="font-body text-body-sm text-text-secondary mt-1">{t(subtitle)}</p>
       </div>
 
       <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -134,7 +136,7 @@ export function QuickEnquiryForm({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label className="flex flex-col gap-1">
-            <span className="font-body text-label-md text-charcoal">Full Name *</span>
+            <span className="font-body text-label-md text-charcoal">{t("Full Name *")}</span>
             <input
               type="text"
               required
@@ -143,12 +145,12 @@ export function QuickEnquiryForm({
                 resetDraftKeyOnEdit();
                 setFullName(e.target.value);
               }}
-              placeholder="Your full name"
+              placeholder={t("Your full name")}
               className="rounded-md border border-border-subtle bg-off-white px-3.5 py-2.5 font-body text-body-md text-charcoal focus:border-mint-deep focus:bg-pure-white focus:outline-none"
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="font-body text-label-md text-charcoal">Mobile Number *</span>
+            <span className="font-body text-label-md text-charcoal">{t("Mobile Number *")}</span>
             <input
               type="tel"
               required
@@ -165,7 +167,7 @@ export function QuickEnquiryForm({
 
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <label className="flex flex-col gap-1">
-            <span className="font-body text-label-md text-charcoal">Email Address *</span>
+            <span className="font-body text-label-md text-charcoal">{t("Email Address *")}</span>
             <input
               type="email"
               required
@@ -179,7 +181,7 @@ export function QuickEnquiryForm({
             />
           </label>
           <label className="flex flex-col gap-1">
-            <span className="font-body text-label-md text-charcoal">Service</span>
+            <span className="font-body text-label-md text-charcoal">{t("Service")}</span>
             <select
               value={selectedService}
               onChange={(e) => {
@@ -190,7 +192,7 @@ export function QuickEnquiryForm({
             >
               {SERVICES.map((s) => (
                 <option key={s.id} value={s.value}>
-                  {s.value}
+                  {t(s.value)}
                 </option>
               ))}
             </select>
@@ -218,10 +220,10 @@ export function QuickEnquiryForm({
               onChange={(e) => setCustomerType(e.target.value)}
               className="rounded-md border border-border-subtle bg-off-white px-3.5 py-2.5 font-body text-body-md text-charcoal focus:border-mint-deep focus:bg-pure-white focus:outline-none"
             >
-              <option value="">Select profile</option>
-              <option value="Salaried">Salaried</option>
-              <option value="Self-Employed">Self-Employed Professional</option>
-              <option value="Business">Business / Corporate</option>
+              <option value="">{t("Select profile")}</option>
+              <option value="Salaried">{t("Salaried")}</option>
+              <option value="Self-Employed">{t("Self-Employed Professional")}</option>
+              <option value="Business">{t("Business / Corporate")}</option>
             </select>
           </label>
         </div>
@@ -245,7 +247,7 @@ export function QuickEnquiryForm({
             className="mt-1 rounded border-border-subtle accent-[#459F72]"
           />
           <span className="font-body text-body-sm text-text-secondary">
-            I consent to SA Services contacting me regarding this enquiry.
+            {t("I consent to SA Services contacting me regarding this enquiry.")}
           </span>
         </label>
 
@@ -254,12 +256,12 @@ export function QuickEnquiryForm({
           disabled={submitting}
           className="rounded-full bg-charcoal hover:bg-charcoal/90 disabled:opacity-60 text-pure-white px-6 py-2.5 font-body text-label-lg cursor-pointer transition-colors"
         >
-          {submitting ? 'Submitting Enquiry...' : 'Submit Enquiry'}
+          {submitting ? t('Submitting…') : t('Submit Enquiry')}
         </button>
 
         {errorMessage && (
           <p role="alert" className="sa-msg-enter font-body text-body-sm text-red-700">
-            {errorMessage}
+            {t(errorMessage)}
           </p>
         )}
 

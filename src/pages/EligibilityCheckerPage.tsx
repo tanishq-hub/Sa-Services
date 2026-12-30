@@ -1,3 +1,4 @@
+import { useCopy } from '../hooks/useCopy';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, CheckCircle2 } from 'lucide-react';
@@ -5,6 +6,7 @@ import { PageShell } from '../components/PageShell';
 import { calculateLoanEligibility, formatINR } from '../utils/finance';
 
 export function EligibilityCheckerPage() {
+  const t = useCopy();
   const [step, setStep] = useState(1);
   const [loanType, setLoanType] = useState('Home Loans');
   const [ageRange, setAgeRange] = useState('25–35');
@@ -88,7 +90,7 @@ export function EligibilityCheckerPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <div>
                 <label className="block font-body text-label-md text-charcoal font-medium mb-2">
-                  Applicant Age Range
+                  {t("Applicant Age Range")}
                 </label>
                 <select
                   value={ageRange}
@@ -104,7 +106,7 @@ export function EligibilityCheckerPage() {
 
               <div>
                 <label className="block font-body text-label-md text-charcoal font-medium mb-2">
-                  Employment Profile
+                  {t("Employment Profile")}
                 </label>
                 <select
                   value={employmentType}
@@ -114,7 +116,7 @@ export function EligibilityCheckerPage() {
                   className="w-full rounded-lg border border-border-subtle bg-off-white px-4 py-2.5 font-body text-body-md"
                 >
                   <option value="salaried">Salaried Professional</option>
-                  <option value="self-employed">Self-Employed Professional</option>
+                  <option value="self-employed">{t("Self-Employed Professional")}</option>
                   <option value="business">Business Owner / MSME</option>
                 </select>
               </div>
@@ -126,7 +128,7 @@ export function EligibilityCheckerPage() {
                 onClick={() => setStep(2)}
                 className="inline-flex items-center gap-2 rounded-full bg-charcoal text-pure-white px-6 py-3 font-body text-label-lg cursor-pointer"
               >
-                <span>Continue</span>
+                <span>{t("Continue")}</span>
                 <ArrowRight className="w-4 h-4 text-mint-primary" />
               </button>
             </div>
@@ -138,7 +140,7 @@ export function EligibilityCheckerPage() {
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-5">
               <label className="flex flex-col gap-1.5">
                 <span className="font-body text-label-md text-charcoal font-medium">
-                  Monthly Net Income (₹)
+                  {t("Monthly Net Income (₹)")}
                 </span>
                 <input
                   type="number"
@@ -152,7 +154,7 @@ export function EligibilityCheckerPage() {
 
               <label className="flex flex-col gap-1.5">
                 <span className="font-body text-label-md text-charcoal font-medium">
-                  Existing Monthly EMIs (₹)
+                  {t("Existing Monthly EMIs (₹)")}
                 </span>
                 <input
                   type="number"
@@ -166,7 +168,7 @@ export function EligibilityCheckerPage() {
 
               <label className="flex flex-col gap-1.5">
                 <span className="font-body text-label-md text-charcoal font-medium">
-                  Desired Loan Amount (₹)
+                  {t("Desired Loan Amount (₹)")}
                 </span>
                 <input
                   type="number"
@@ -180,7 +182,7 @@ export function EligibilityCheckerPage() {
 
               <label className="flex flex-col gap-1.5">
                 <span className="font-body text-label-md text-charcoal font-medium">
-                  Preferred Repayment Tenure (Years)
+                  {t("Preferred Repayment Tenure (Years)")}
                 </span>
                 <input
                   type="number"
@@ -200,14 +202,14 @@ export function EligibilityCheckerPage() {
                 className="inline-flex items-center gap-2 rounded-full border border-charcoal text-charcoal px-5 py-2.5 font-body text-label-lg cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span>Back</span>
+                <span>{t("Back")}</span>
               </button>
               <button
                 type="button"
                 onClick={() => setStep(3)}
                 className="inline-flex items-center gap-2 rounded-full bg-charcoal text-pure-white px-6 py-3 font-body text-label-lg cursor-pointer"
               >
-                <span>View Preliminary Estimate</span>
+                <span>{t("View Preliminary Estimate")}</span>
                 <ArrowRight className="w-4 h-4 text-mint-primary" />
               </button>
             </div>
@@ -220,7 +222,7 @@ export function EligibilityCheckerPage() {
               <div>
                 <span className="inline-flex items-center gap-1.5 rounded-full bg-mint-primary/20 text-mint-primary px-3 py-1 font-body text-label-sm mb-3">
                   <CheckCircle2 className="w-3.5 h-3.5" />
-                  Preliminary Estimate Only
+                  {t("Preliminary Estimate Only")}
                 </span>
                 <p className="font-body text-label-md text-pure-white/75">
                   Estimated Borrowing Capacity ({loanType})
@@ -280,13 +282,13 @@ export function EligibilityCheckerPage() {
                   to="/compare"
                   className="rounded-full border border-charcoal text-charcoal hover:bg-mint-light px-5 py-2.5 font-body text-label-lg"
                 >
-                  Compare Options
+                  {t("Compare Options")}
                 </Link>
                 <Link
                   to={`/apply?service=${encodeURIComponent(loanType)}`}
                   className="rounded-full bg-charcoal text-pure-white px-6 py-2.5 font-body text-label-lg"
                 >
-                  Proceed to Application
+                  {t("Proceed to Application")}
                 </Link>
               </div>
             </div>

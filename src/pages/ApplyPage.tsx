@@ -1,3 +1,4 @@
+import { useCopy } from '../hooks/useCopy';
 import { TrackingConfirmation } from '../components/TrackingConfirmation';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
@@ -13,6 +14,7 @@ import {
 import { formatINR } from '../utils/finance';
 
 export function ApplyPage() {
+  const t = useCopy();
   const [searchParams] = useSearchParams();
   const initialService = searchParams.get('service') || SERVICES[0].value;
   const sourceParam = searchParams.get('source') || '';
@@ -158,7 +160,7 @@ export function ApplyPage() {
                     step === stepNum ? 'text-charcoal font-semibold' : 'text-text-secondary'
                   }`}
                 >
-                  {stepNum}. {label}
+                  {stepNum}. {t(label)}
                 </span>
               </div>
             );
@@ -169,7 +171,7 @@ export function ApplyPage() {
         {step === 1 && (
           <div key="apply-step-1" className="sa-step-enter space-y-5">
             <h2 className="font-headline text-headline-md text-charcoal">
-              Step 1 — Select Financial Service
+              {t("Step 1 — Select Financial Service")}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               {SERVICES.map((item) => (
@@ -186,7 +188,7 @@ export function ApplyPage() {
                   <span className="font-headline text-label-md text-mint-deep mr-2">
                     {item.number}
                   </span>
-                  <span className="font-body text-body-md">{item.value}</span>
+                  <span className="font-body text-body-md">{t(item.value)}</span>
                 </button>
               ))}
             </div>
@@ -196,7 +198,7 @@ export function ApplyPage() {
                 onClick={() => handleNext(2)}
                 className="inline-flex items-center gap-2 rounded-full bg-charcoal text-pure-white px-6 py-3 font-body text-label-lg cursor-pointer"
               >
-                <span>Continue</span>
+                <span>{t("Continue")}</span>
                 <ArrowRight className="w-4 h-4 text-mint-primary" />
               </button>
             </div>
@@ -207,12 +209,12 @@ export function ApplyPage() {
         {step === 2 && (
           <div key="apply-step-2" className="sa-step-enter space-y-5">
             <h2 className="font-headline text-headline-md text-charcoal">
-              Step 2 — Enter Basic Requirements
+              {t("Step 2 — Enter Basic Requirements")}
             </h2>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label className="flex flex-col gap-1.5">
                 <span className="font-body text-label-md text-charcoal font-medium">
-                  Required Amount (₹)
+                  {t("Required Amount (₹)")}
                 </span>
                 <input
                   type="number"
@@ -226,7 +228,7 @@ export function ApplyPage() {
 
               <label className="flex flex-col gap-1.5">
                 <span className="font-body text-label-md text-charcoal font-medium">
-                  Preferred Tenure (Years)
+                  {t("Preferred Tenure (Years)")}
                 </span>
                 <input
                   type="number"
@@ -240,7 +242,7 @@ export function ApplyPage() {
 
               <label className="flex flex-col gap-1.5">
                 <span className="font-body text-label-md text-charcoal font-medium">
-                  Employment Profile
+                  {t("Employment Profile")}
                 </span>
                 <select
                   value={employmentType}
@@ -249,14 +251,14 @@ export function ApplyPage() {
                   }
                   className="rounded-lg border border-border-subtle bg-off-white px-4 py-2.5 font-body text-body-md"
                 >
-                  <option value="salaried">Salaried Individual</option>
-                  <option value="self-employed">Self-Employed Professional</option>
-                  <option value="business">Business Owner / Corporate</option>
+                  <option value="salaried">{t("Salaried Individual")}</option>
+                  <option value="self-employed">{t("Self-Employed Professional")}</option>
+                  <option value="business">{t("Business Owner / Corporate")}</option>
                 </select>
               </label>
 
               <label className="flex flex-col gap-1.5">
-                <span className="font-body text-label-md text-charcoal font-medium">City</span>
+                <span className="font-body text-label-md text-charcoal font-medium">{t("City")}</span>
                 <input
                   type="text"
                   value={city}
@@ -268,7 +270,7 @@ export function ApplyPage() {
 
             <label className="flex flex-col gap-1.5">
               <span className="font-body text-label-md text-charcoal font-medium">
-                Requirement Notes (Optional)
+                {t("Requirement Notes (Optional)")}
               </span>
               <textarea
                 rows={3}
@@ -286,14 +288,14 @@ export function ApplyPage() {
                 className="inline-flex items-center gap-2 rounded-full border border-charcoal text-charcoal px-5 py-2.5 font-body text-label-lg cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span>Back</span>
+                <span>{t("Back")}</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleNext(3)}
                 className="inline-flex items-center gap-2 rounded-full bg-charcoal text-pure-white px-6 py-3 font-body text-label-lg cursor-pointer"
               >
-                <span>Continue</span>
+                <span>{t("Continue")}</span>
                 <ArrowRight className="w-4 h-4 text-mint-primary" />
               </button>
             </div>
@@ -304,12 +306,12 @@ export function ApplyPage() {
         {step === 3 && (
           <div key="apply-step-3" className="sa-step-enter space-y-5">
             <h2 className="font-headline text-headline-md text-charcoal">
-              Step 3 — Enter Contact Information
+              {t("Step 3 — Enter Contact Information")}
             </h2>
 
             <div className="space-y-4">
               <label className="flex flex-col gap-1.5">
-                <span className="font-body text-label-md text-charcoal font-medium">Full Name</span>
+                <span className="font-body text-label-md text-charcoal font-medium">{t("Full Name")}</span>
                 <input
                   type="text"
                   value={fullName}
@@ -322,7 +324,7 @@ export function ApplyPage() {
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <label className="flex flex-col gap-1.5">
                   <span className="font-body text-label-md text-charcoal font-medium">
-                    Mobile Number
+                    {t("Mobile Number")}
                   </span>
                   <input
                     type="tel"
@@ -335,7 +337,7 @@ export function ApplyPage() {
 
                 <label className="flex flex-col gap-1.5">
                   <span className="font-body text-label-md text-charcoal font-medium">
-                    Email Address
+                    {t("Email Address")}
                   </span>
                   <input
                     type="email"
@@ -363,14 +365,14 @@ export function ApplyPage() {
                 className="inline-flex items-center gap-2 rounded-full border border-charcoal text-charcoal px-5 py-2.5 font-body text-label-lg cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span>Back</span>
+                <span>{t("Back")}</span>
               </button>
               <button
                 type="button"
                 onClick={() => handleNext(4)}
                 className="inline-flex items-center gap-2 rounded-full bg-charcoal text-pure-white px-6 py-3 font-body text-label-lg cursor-pointer"
               >
-                <span>Review Application</span>
+                <span>{t("Review Application")}</span>
                 <ArrowRight className="w-4 h-4 text-mint-primary" />
               </button>
             </div>
@@ -381,12 +383,12 @@ export function ApplyPage() {
         {step === 4 && (
           <div key="apply-step-4" className="sa-step-enter space-y-5">
             <h2 className="font-headline text-headline-md text-charcoal">
-              Step 4 — Review Information and Provide Consent
+              {t("Step 4 — Review Information and Provide Consent")}
             </h2>
 
             <div className="bg-off-white border border-border-subtle rounded-xl p-5 space-y-2.5 font-body text-body-sm">
               <div className="flex justify-between">
-                <span className="text-text-secondary">Selected Service</span>
+                <span className="text-text-secondary">{t("Selected Service")}</span>
                 <span className="font-medium text-charcoal">{service}</span>
               </div>
               <div className="flex justify-between">
@@ -402,11 +404,11 @@ export function ApplyPage() {
                 </span>
               </div>
               <div className="flex justify-between">
-                <span className="text-text-secondary">Applicant</span>
+                <span className="text-text-secondary">{t("Applicant")}</span>
                 <span className="font-medium text-charcoal">{fullName}</span>
               </div>
               <div className="flex justify-between">
-                <span className="text-text-secondary">Contact</span>
+                <span className="text-text-secondary">{t("Contact")}</span>
                 <span className="font-medium text-charcoal">
                   {mobile} · {email}
                 </span>
@@ -433,7 +435,7 @@ export function ApplyPage() {
                 className="inline-flex items-center gap-2 rounded-full border border-charcoal text-charcoal px-5 py-2.5 font-body text-label-lg cursor-pointer"
               >
                 <ArrowLeft className="w-4 h-4" />
-                <span>Back</span>
+                <span>{t("Back")}</span>
               </button>
               <button
                 type="button"
@@ -441,7 +443,7 @@ export function ApplyPage() {
                 onClick={handleSubmit}
                 className="rounded-full bg-charcoal hover:bg-charcoal/90 disabled:opacity-60 text-pure-white px-7 py-3 font-body text-label-lg cursor-pointer"
               >
-                {submitting ? 'Submitting to Server...' : 'Step 5 — Submit Application'}
+                {submitting ? t('Submitting…') : t('Step 5 — Submit Application')}
               </button>
             </div>
           </div>
@@ -456,13 +458,13 @@ export function ApplyPage() {
                 to="/tools"
                 className="rounded-full bg-charcoal text-pure-white px-6 py-3 font-body text-label-lg"
               >
-                Explore Financial Tools
+                {t("Explore Financial Tools")}
               </Link>
               <Link
                 to="/"
                 className="rounded-full border border-charcoal text-charcoal px-6 py-3 font-body text-label-lg"
               >
-                Return Home
+                {t("Return Home")}
               </Link>
             </div>
           </div>
@@ -470,7 +472,7 @@ export function ApplyPage() {
 
         {errorMessage && (
           <p role="alert" className="font-body text-body-sm text-red-700 bg-red-50 border border-red-200 rounded-lg p-3">
-            {errorMessage}
+            {t(errorMessage)}
           </p>
         )}
       </div>

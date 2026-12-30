@@ -1,3 +1,4 @@
+import { useCopy } from '../hooks/useCopy';
 import { useMemo, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import {
@@ -63,6 +64,7 @@ const CALCULATOR_TILES: CalculatorTile[] = [
 ];
 
 export function FinancialTools() {
+  const t = useCopy();
   const sectionRef = useRef<HTMLElement | null>(null);
   const inView = useInViewOnce(sectionRef, 0.14);
   const [amount, setAmount] = useState(5000000);
@@ -95,14 +97,14 @@ export function FinancialTools() {
             className="font-headline font-medium text-headline-lg text-pure-white"
           >
             <MaskedLine active={inView}>
-              Financial{' '}
+              {t("Financial")}{' '}
               <AnimatedScriptText
                 active={inView}
                 delayMs={220}
                 durationMs={1100}
                 className="text-section-script text-mint-primary"
               >
-                Calculators
+                {t("Calculators")}
               </AnimatedScriptText>
             </MaskedLine>
           </h2>
@@ -127,10 +129,10 @@ export function FinancialTools() {
             <div className="relative z-10 space-y-5">
               <div className="text-center space-y-2">
                 <span className="inline-block rounded-full bg-mint-deep/20 border border-mint-primary/30 px-3.5 py-1 font-body text-label-sm uppercase tracking-wider text-mint-primary">
-                  TRY IT LIVE · EMI CALCULATOR
+                  {t("TRY IT LIVE · EMI CALCULATOR")}
                 </span>
                 <h3 className="font-headline font-medium text-headline-md-mobile text-pure-white">
-                  EMI Calculators
+                  {t("EMI Calculators")}
                 </h3>
               </div>
 
@@ -138,7 +140,7 @@ export function FinancialTools() {
               <div className="space-y-3.5">
                 <label className="block space-y-1.5">
                   <span className="block font-body text-label-sm uppercase tracking-wider text-pure-white/65">
-                    LOAN AMOUNT
+                    {t("LOAN AMOUNT")}
                   </span>
                   <div className="flex items-center gap-2 rounded-xl bg-dark-surface/80 border border-pure-white/10 px-4 py-3 focus-within:border-mint-primary">
                     <span className="font-body font-semibold text-title-lg text-mint-primary">₹</span>
@@ -158,7 +160,7 @@ export function FinancialTools() {
                 <div className="grid grid-cols-2 gap-3">
                   <label className="block space-y-1.5">
                     <span className="block font-body text-label-sm uppercase tracking-wider text-pure-white/65">
-                      TENURE
+                      {t("TENURE")}
                     </span>
                     <div className="flex items-center justify-between gap-2 rounded-xl bg-dark-surface/80 border border-pure-white/10 px-3.5 py-2.5 focus-within:border-mint-primary">
                       <input
@@ -172,14 +174,14 @@ export function FinancialTools() {
                         className="w-full bg-transparent text-pure-white font-body font-semibold text-title-md tabular-nums focus:outline-none"
                       />
                       <span className="font-body text-body-sm text-pure-white/55 shrink-0">
-                        Years
+                        {t("Years")}
                       </span>
                     </div>
                   </label>
 
                   <label className="block space-y-1.5">
                     <span className="block font-body text-label-sm uppercase tracking-wider text-pure-white/65">
-                      INTEREST RATE
+                      {t("INTEREST RATE")}
                     </span>
                     <div className="flex items-center justify-between gap-2 rounded-xl bg-dark-surface/80 border border-pure-white/10 px-3.5 py-2.5 focus-within:border-mint-primary">
                       <input
@@ -237,7 +239,7 @@ export function FinancialTools() {
                       {formatINR(emiResult.monthlyEmi)}
                     </span>
                     <span className="font-body text-label-md text-pure-white/60 mt-0.5">
-                      month
+                      {t("month")}
                     </span>
                   </div>
                 </div>
@@ -248,7 +250,7 @@ export function FinancialTools() {
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-2 text-pure-white/75">
                     <span className="w-2.5 h-2.5 rounded-full bg-mint-primary inline-block" />
-                    Principal
+                    {t("Principal")}
                   </span>
                   <span className="font-semibold text-pure-white tabular-nums">
                     {formatCompactINR(emiResult.principal)}
@@ -257,7 +259,7 @@ export function FinancialTools() {
                 <div className="flex items-center justify-between">
                   <span className="flex items-center gap-2 text-pure-white/75">
                     <span className="w-2.5 h-2.5 rounded-full bg-[#E1E1E1] inline-block" />
-                    Interest
+                    {t("Interest")}
                   </span>
                   <span className="font-semibold text-pure-white tabular-nums">
                     {formatCompactINR(emiResult.totalInterest)}
@@ -265,7 +267,7 @@ export function FinancialTools() {
                 </div>
                 <div className="flex items-center justify-between pt-2.5 border-t border-pure-white/10">
                   <span className="font-medium text-label-md uppercase tracking-wider text-mint-primary">
-                    TOTAL PAYABLE
+                    {t("TOTAL PAYABLE")}
                   </span>
                   <span className="font-semibold text-mint-primary tabular-nums">
                     {formatCompactINR(emiResult.totalRepayment)}
@@ -278,7 +280,7 @@ export function FinancialTools() {
               to="/eligibility"
               className="relative z-10 w-full rounded-full bg-mint-primary hover:bg-mint-deep hover:text-pure-white text-charcoal py-3 px-6 font-body font-medium text-label-lg inline-flex items-center justify-center gap-1.5 transition-all duration-state-change active:scale-[0.98]"
             >
-              <span>Check your eligibility</span>
+              <span>{t("Check your eligibility")}</span>
               <ChevronRight className="w-4 h-4" aria-hidden="true" />
             </Link>
             </div>
@@ -304,7 +306,7 @@ export function FinancialTools() {
                     >
                       {tile.popular && (
                         <span className="absolute top-3.5 right-3.5 rounded-full bg-mint-primary text-charcoal px-2.5 py-0.5 font-body font-medium text-[11px]">
-                          Popular
+                          {t("Popular")}
                         </span>
                       )}
 
@@ -315,16 +317,16 @@ export function FinancialTools() {
 
                         <div className="space-y-1.5 pr-4">
                           <h3 className="font-headline font-medium text-title-lg text-pure-white leading-snug">
-                            {tile.title}
+                            {t(tile.title)}
                           </h3>
                           <p className="font-body text-body-sm text-pure-white/65 leading-relaxed">
-                            {tile.description}
+                            {t(tile.description)}
                           </p>
                         </div>
                       </div>
 
                       <span className="inline-flex items-center gap-1.5 font-body font-medium text-label-lg text-mint-primary transition-transform duration-200 sa-ease group-hover:translate-x-1">
-                        <span>Open</span>
+                        <span>{t("Open")}</span>
                         <ArrowRight className="w-4 h-4" aria-hidden="true" />
                       </span>
                     </Link>
@@ -335,13 +337,14 @@ export function FinancialTools() {
 
             <div className="flex flex-wrap items-center justify-between gap-3 pt-1">
               <p className="font-body text-[12px] text-pure-white/50">
-                Illustrative estimates for financial planning purposes only.
+                {t("Illustrative estimates for financial planning purposes only.")}
               </p>
+              <Link to="/plan" className="text-mint-primary text-label-lg hover:underline">{t("Money planner")} →</Link>
               <Link
                 to="/tools"
                 className="inline-flex items-center gap-1.5 font-body font-medium text-label-lg text-mint-primary hover:underline"
               >
-                <span>Explore all 13 Financial Calculators</span>
+                <span>{t("Explore all 13 Financial Calculators")}</span>
                 <ArrowRight className="w-4 h-4" aria-hidden="true" />
               </Link>
             </div>

@@ -10,9 +10,9 @@ const SESSION_KEY = 'sa_service_intro_shown';
 export function IntroLoader({ onComplete }: IntroLoaderProps) {
   const [shouldRender, setShouldRender] = useState(() => {
     if (typeof window === 'undefined') return false;
-    const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const reduced = document.documentElement.classList.contains('sa-reduce');
     if (reduced) return false;
-    return sessionStorage.getItem(SESSION_KEY) !== '1';
+    try { return sessionStorage.getItem(SESSION_KEY) !== '1'; } catch { return false; }
   });
 
   const [stage, setStage] = useState<'reveal' | 'line' | 'exit'>('reveal');
@@ -23,7 +23,7 @@ export function IntroLoader({ onComplete }: IntroLoaderProps) {
       return;
     }
 
-    sessionStorage.setItem(SESSION_KEY, '1');
+    try { sessionStorage.setItem(SESSION_KEY, '1'); } catch { /* Storage denied. */ }
 
     const lineTimer = window.setTimeout(() => setStage('line'), 160);
     const exitTimer = window.setTimeout(() => {
@@ -44,7 +44,7 @@ export function IntroLoader({ onComplete }: IntroLoaderProps) {
   return (
     <div
       aria-hidden="true"
-      className={`fixed inset-0 z-[100] bg-pure-white flex items-center justify-center transition-opacity duration-350 sa-ease ${
+      className={`sa-intro fixed inset-0 z-[100] bg-pure-white flex items-center justify-center transition-opacity duration-350 sa-ease ${
         stage === 'exit' ? 'opacity-0 pointer-events-none' : 'opacity-100'
       }`}
     >

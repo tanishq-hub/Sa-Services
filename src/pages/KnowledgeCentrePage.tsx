@@ -1,3 +1,4 @@
+import { useCopy } from '../hooks/useCopy';
 import { useState } from 'react';
 import { Link, useParams } from 'react-router-dom';
 import { ArrowLeft, ArrowRight, BookOpen, Calculator } from 'lucide-react';
@@ -16,6 +17,7 @@ const CATEGORIES = [
 ] as const;
 
 export function KnowledgeCentrePage() {
+  const t = useCopy();
   const { slug } = useParams<{ slug?: string }>();
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const articles = KNOWLEDGE_ARTICLES;
@@ -65,7 +67,7 @@ export function KnowledgeCentrePage() {
                 to="/#contact"
                 className="rounded-full bg-charcoal text-pure-white px-5 py-2.5 font-body text-label-md"
               >
-                Speak to a Consultant
+                {t("Speak to a Consultant")}
               </Link>
             </div>
           </article>
@@ -99,7 +101,7 @@ export function KnowledgeCentrePage() {
                     >
                       <span className="font-body text-label-sm text-mint-deep">{item.category}</span>
                       <p className="font-headline text-body-md text-charcoal group-hover:text-mint-deep">
-                        {item.title}
+                        {t(item.title)}
                       </p>
                     </Link>
                   ))}

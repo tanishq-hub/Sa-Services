@@ -1,3 +1,4 @@
+import { useCopy } from '../hooks/useCopy';
 import { useEffect, useRef, useState } from 'react';
 import type { PointerEvent as ReactPointerEvent } from 'react';
 import { ArrowUp, Pause, Play } from 'lucide-react';
@@ -26,7 +27,7 @@ function InstitutionLogosTrack({ decorative = false }: { decorative?: boolean })
             alt={decorative ? '' : institution.name}
             width={144}
             height={40}
-            loading="eager"
+            loading="lazy"
             decoding="async"
             draggable={false}
             className="max-h-8 md:max-h-9 max-w-full w-auto h-auto object-contain select-none pointer-events-none"
@@ -38,6 +39,7 @@ function InstitutionLogosTrack({ decorative = false }: { decorative?: boolean })
 }
 
 export function BankingPartnersAndFooter() {
+  const t = useCopy();
   const [paused, setPaused] = useState(false);
   const [isDragging, setIsDragging] = useState(false);
   const [sectionInView, setSectionInView] = useState(true);
@@ -280,7 +282,7 @@ export function BankingPartnersAndFooter() {
                     durationMs={1150}
                     className="text-[34px] md:text-[42px] text-[#6CE3A3]"
                   >
-                    Prosper.
+                    {t("Prosper.")}
                   </AnimatedScriptText>
                 </p>
                 <div className="flex items-center gap-2.5" aria-label="Verified social accounts">
@@ -367,7 +369,7 @@ export function BankingPartnersAndFooter() {
                     ·
                   </span>
                   <span className="transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-[#6CE3A3]">
-                    Privacy Policy
+                    {t("Privacy Policy")}
                   </span>
                   <span aria-hidden="true" className="text-[#454545]">
                     ·
@@ -379,13 +381,13 @@ export function BankingPartnersAndFooter() {
                     ·
                   </span>
                   <span className="transition-colors duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:text-[#6CE3A3]">
-                    Financial Disclaimer
+                    {t("Financial Disclaimer")}
                   </span>
                 </div>
 
                 <button
                   type="button"
-                  onClick={() => window.scrollTo({ top: 0, behavior: 'smooth' })}
+                  onClick={() => window.scrollTo({ top: 0, behavior: 'auto' })}
                   aria-label="Back to top"
                   title="Back to top"
                   className="group w-9 h-9 rounded-full border border-[#454545] text-[#FFFFFF] hover:text-[#6CE3A3] hover:border-[#6CE3A3] hover:bg-[#383838] hover:-translate-y-0.5 inline-flex items-center justify-center transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] active:scale-[0.96] shrink-0 self-end sm:self-auto cursor-pointer"

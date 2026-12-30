@@ -1,3 +1,4 @@
+import { useCopy } from '../hooks/useCopy';
 import { useEffect, useEffectEvent, useRef, useState, type FormEvent } from 'react';
 import { ArrowRight, CalendarDays, Check, LoaderCircle, LockKeyhole, Mail, Phone, RefreshCw, Search } from 'lucide-react';
 import { parseTrackingId } from '../../shared/tracking.mjs';
@@ -32,46 +33,47 @@ const secondary = 'inline-flex items-center justify-center gap-1.5 rounded-full 
 const input = 'w-full rounded-md border border-border-subtle bg-off-white px-3 py-2 text-[16px] font-medium tracking-wide focus:outline-2 focus:outline-mint-deep';
 
 function ProgressCard({ data, busy, refresh }: { data: Progress; busy: boolean; refresh: () => void }) {
+  const t = useCopy();
   const completed = data.status === 'Completed';
   return (
     <article aria-label="Enquiry progress" className="sa-msg-enter rounded-xl border border-border-subtle bg-pure-white overflow-hidden">
       <header className="bg-charcoal text-pure-white px-3.5 py-3">
         <p className="text-mint-primary font-semibold tracking-wider">{data.enquiryId}</p>
-        <p className="text-[18px] leading-snug font-semibold mt-1">{data.selectedService || 'Service not recorded'}</p>
-        <p className="text-[12px] mt-1 text-off-white">Submitted · {data.submittedDate || 'Date not recorded'}</p>
+        <p className="text-[18px] leading-snug font-semibold mt-1">{t(data.selectedService || 'Service not recorded')}</p>
+        <p className="text-[12px] mt-1 text-white">{t("Submitted")} · {data.submittedDate || t('Date not recorded')}</p>
       </header>
       <div className="p-4 space-y-4" aria-live="polite">
         <div key={data.status + data.progressStage} className="sa-msg-enter space-y-2">
           <div className="flex items-center justify-between gap-2">
-            <span className="text-text-secondary">Status</span>
+            <span className="text-text-secondary">{t("Status")}</span>
             <strong className="inline-flex items-center gap-1.5 rounded-full bg-mint-light px-2.5 py-1 text-script-on-mint font-semibold">
               {completed ? <Check size={14} aria-hidden /> : data.status && <span className="size-2 rounded-full bg-mint-deep" />}
-              {data.status || 'Not recorded'}
+              {t(data.status || 'Not recorded')}
             </strong>
           </div>
           {data.timeline?.length ? (
             <ol aria-label="Recorded progress" className="sa-timeline">
-              {data.timeline.map(step => <li key={step.label} data-stage={step.state}>
+              {data.timeline.map(step => <li key={step.label} data-stage={t(step.state)}>
                 <span aria-hidden>{step.state === 'completed' && <Check size={12}/>}</span>
-                <div>{step.label}<small>{step.state}</small></div>
+                <div>{t(step.label)}<small>{step.state}</small></div>
               </li>)}
             </ol>
           ) : <div className="border-l-[3px] border-mint-primary pl-2.5">
-            <p className="text-text-secondary text-[12px]">Current stage</p>
-            <p className="font-semibold">{data.progressStage || 'Not recorded'}</p>
+            <p className="text-text-secondary text-[12px]">{t("Current stage")}</p>
+            <p className="font-semibold">{t(data.progressStage || 'Not recorded')}</p>
           </div>}
         </div>
         <div key={data.customerUpdate} className="sa-msg-enter rounded-md bg-off-white p-2.5">
-          <p className="font-semibold mb-1">Customer update</p>
-          <p className="whitespace-pre-wrap leading-relaxed">{data.customerUpdate.trim() ? data.customerUpdate : EMPTY_UPDATE}</p>
+          <p className="font-semibold mb-1">{t("Customer update")}</p>
+          <p className="whitespace-pre-wrap leading-relaxed">{data.customerUpdate.trim() ? data.customerUpdate : t(EMPTY_UPDATE)}</p>
         </div>
         {data.followUpDate && (
-          <p className="flex items-center gap-1.5"><CalendarDays size={14} aria-hidden />Next follow-up · {data.followUpDate}</p>
+          <p className="flex items-center gap-1.5"><CalendarDays size={14} aria-hidden />{t("Next follow-up")} · {data.followUpDate}</p>
         )}
-        <p className="text-text-secondary text-[12px]">Last updated<br /><span className="text-charcoal">{data.lastUpdated || 'Not recorded'}</span></p>
+        <p className="text-text-secondary text-[12px]">{t("Last updated")}<br /><span className="text-charcoal">{data.lastUpdated || t('Not recorded')}</span></p>
         <button className={primary} type="button" onClick={refresh} disabled={busy}>
           <RefreshCw size={14} aria-hidden className={busy ? 'motion-safe:animate-spin' : ''} />
-          {busy ? 'Refreshing…' : 'Refresh Status'}
+          {busy ? t('Refreshing…') : t('Refresh Status')}
         </button>
       </div>
     </article>
@@ -82,6 +84,7 @@ export function EnquiryTracking({ active, initialId, recover, contact, onTrack, 
   active: boolean; initialId: string; recover: boolean; contact: () => void;
   onTrack: (id: string) => void; onRecovery: () => void;
 }) {
+  const t = useCopy();
   const [id, setId] = useState(initialId);
   const [email, setEmail] = useState('');
   const [references, setReferences] = useState<Summary[] | null>(null);
@@ -205,17 +208,17 @@ export function EnquiryTracking({ active, initialId, recover, contact, onTrack, 
     <div className="space-y-2 text-[14px] leading-normal font-body font-[400] text-charcoal [overflow-wrap:anywhere]">
       {references ? (
         <div className="sa-msg-enter space-y-3">
-          <h2>Your tracking IDs</h2>
-          <p>{references.length ? 'Select a reference to verify and open its progress report.' : 'No matching enquiries are available.'}</p>
+          <h2>{t("Your tracking IDs")}</h2>
+          <p>{references.length ? t('Select a reference to verify and open its progress report.') : t('No matching enquiries are available.')}</p>
           {references.map(row => <button className="sa-row" type="button" key={row.enquiryId} onClick={() => onTrack(row.enquiryId)}>
-            <Search size={17}/><span>{row.enquiryId}<small>{row.selectedService} · {row.submittedDate}</small></span>
+            <Search size={17}/><span>{row.enquiryId}<small>{t(row.selectedService)} · {row.submittedDate}</small></span>
           </button>)}
         </div>
       ) : progress ? (
         <ProgressCard data={progress} busy={!!busy} refresh={() => void send('refresh')} />
       ) : session ? (
         <button type="button" className={primary + ' sa-msg-enter'} disabled={!!busy} onClick={() => void send('refresh')}>
-          {busy ? 'Retrieving progress…' : 'Refresh Status'}
+          {busy ? t('Retrieving progress…') : t('Refresh Status')}
         </button>
       ) : (
         <form key={challenge || 'id'} onSubmit={submit} className="sa-msg-enter space-y-3 bg-pure-white rounded-xl border border-border-subtle p-3.5">
@@ -223,28 +226,28 @@ export function EnquiryTracking({ active, initialId, recover, contact, onTrack, 
             <span className="grid place-items-center rounded-full bg-mint-light size-8 text-script-on-mint">
               {challenge ? <Mail size={16} aria-hidden /> : <LockKeyhole size={16} aria-hidden />}
             </span>
-            <p className="text-[17px] font-semibold">{challenge ? 'Check your email' : recover ? 'Forgot Tracking ID' : 'Track My Enquiry'}</p>
+            <p className="text-[17px] font-semibold">{challenge ? t('Check your email') : recover ? t('Forgot Tracking ID') : t('Track My Enquiry')}</p>
           </div>
           {challenge ? (
             <>
-              <p>If {recover ? 'that address' : id} matches an enquiry, a code will be sent to the registered email. It expires in 5 minutes.</p>
+              <p>{!recover && <strong>{id} · </strong>}{t('If we find a match, we’ll send a code to the registered email. It expires in 5 minutes.')}</p>
               <label className="block">
-                <span className="block font-semibold mb-1">Verification code</span>
+                <span className="block font-semibold mb-1">{t("Verification code")}</span>
                 <input type="text" className={input + ' text-center tracking-[0.35em]'} inputMode="numeric"
                   autoComplete="one-time-code" maxLength={6} placeholder="000000" value={code} disabled={!!busy}
                   onChange={e => setCode(e.target.value.replace(/\D/g, ''))} />
               </label>
             </>
           ) : recover ? (
-            <label className="block">Registered email
+            <label className="block">{t("Registered email")}
               <input type="email" required maxLength={160} autoComplete="email" value={email} className={input}
                 disabled={!!busy} onChange={e => setEmail(e.target.value)} placeholder="you@example.com" />
             </label>
           ) : (
             <>
-              <p>Enter the reference you received when you submitted your enquiry. We’ll verify your registered email first.</p>
+              <p>{t("Enter the reference you received when you submitted your enquiry. We’ll verify your registered email first.")}</p>
               <label className="block">
-                <span className="block font-semibold mb-1">Tracking ID</span>
+                <span className="block font-semibold mb-1">{t("Tracking ID")}</span>
                 <input type="text" className={input} autoComplete="off" autoCapitalize="characters" spellCheck={false}
                   placeholder="SA-HLD01-26" value={id} maxLength={24} disabled={!!busy}
                   onChange={e => setId(e.target.value.toUpperCase())} />
@@ -254,21 +257,21 @@ export function EnquiryTracking({ active, initialId, recover, contact, onTrack, 
           <button className={primary} type="submit" disabled={!!busy}>
             <span key={busy} className="sa-msg-enter inline-flex gap-2 items-center" aria-live="polite">
               {busy ? <LoaderCircle className="motion-safe:animate-spin" size={15} aria-hidden /> : <ArrowRight size={15} aria-hidden />}
-              {busy === 'initiate' ? 'Requesting code…' : busy ? 'Verifying…' : challenge ? (recover ? 'Verify & Recover IDs' : 'Verify & View Status') : 'Send Email Code'}
+              {busy === 'initiate' ? t('Requesting code…') : busy ? t('Verifying…') : challenge ? (recover ? t('Verify & Recover IDs') : t('Verify & View Status')) : t('Send Email Code')}
             </span>
           </button>
           {challenge && (
             <button type="button" className="w-full cursor-pointer disabled:cursor-default text-script-green disabled:text-text-secondary" disabled={!!busy || !!resendAt} onClick={() => void send('initiate')}>
-              {resendAt ? 'Resend available after one minute' : 'Resend Code'}
+              {resendAt ? t('Resend available after one minute') : t('Resend Code')}
             </button>
           )}
         </form>
       )}
-      {error && <p role="alert" className="sa-msg-enter text-red-800 bg-white px-3 py-2 rounded-md">{error}</p>}
+      {error && <p role="alert" className="sa-msg-enter text-red-800 bg-white px-3 py-2 rounded-md">{t(error)}</p>}
       <div className="flex flex-col gap-1 font-medium">
-        {(challenge || session || references) && <button type="button" className={secondary} onClick={() => reset()}><Search size={15} aria-hidden />{recover ? 'Use another email' : 'Track Another Enquiry'}</button>}
-        {!recover && !session && <button type="button" className={secondary} onClick={onRecovery}>Forgot Tracking ID</button>}
-        <button type="button" className={secondary} onClick={contact}><Phone size={15} aria-hidden />Contact Our Team</button>
+        {(challenge || session || references) && <button type="button" className={secondary} onClick={() => reset()}><Search size={15} aria-hidden />{recover ? t('Use another email') : t('Track Another Enquiry')}</button>}
+        {!recover && !session && <button type="button" className={secondary} onClick={onRecovery}>{t("Forgot Tracking ID")}</button>}
+        <button type="button" className={secondary} onClick={contact}><Phone size={15} aria-hidden />{t("Contact Our Team")}</button>
       </div>
     </div>
   );

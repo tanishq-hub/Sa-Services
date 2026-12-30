@@ -1,3 +1,4 @@
+import { useCopy } from '../hooks/useCopy';
 import { TrackingConfirmation } from '../components/TrackingConfirmation';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { CONTACT_INFO, SERVICES } from '../data/consultancy';
@@ -19,6 +20,7 @@ export function ContactSection({
   selectedServiceValue,
   onServiceValueChange,
 }: ContactSectionProps) {
+  const t = useCopy();
   const sectionRef = useRef<HTMLElement | null>(null);
   const inView = useInViewOnce(sectionRef, 0.14);
 
@@ -107,11 +109,11 @@ export function ContactSection({
     >
       <div className="lg:col-span-7">
         <h2 className="font-headline font-medium text-headline-lg text-charcoal mb-2 md:mb-3">
-          <MaskedLine active={inView}>Let&apos;s Talk Finance.</MaskedLine>
+          <MaskedLine active={inView}>{t("Let's Talk Finance.")}</MaskedLine>
         </h2>
         <Reveal active={inView} delayMs={120} durationMs={600} y={10}>
           <p className="font-body text-body-sm md:text-body-md text-text-secondary mb-6 md:mb-8 max-w-xl">
-            Take the next step towards your financial goals with professional guidance from SA Services.
+            {t("Take the next step towards your financial goals with professional guidance from SA Services.")}
           </p>
         </Reveal>
 
@@ -133,19 +135,19 @@ export function ContactSection({
             />
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label className="flex flex-col gap-1.5">
-                <span className="font-body text-label-md text-charcoal font-medium">Full Name</span>
+                <span className="font-body text-label-md text-charcoal font-medium">{t("Full Name")}</span>
                 <input
                   type="text"
                   required
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
-                  placeholder="Your full name"
+                  placeholder={t("Your full name")}
                   className="rounded-md border border-border-subtle bg-off-white text-charcoal placeholder:text-text-secondary px-4 py-2.5 font-body text-body-md transition-colors duration-200 focus:border-mint-deep focus:bg-pure-white focus:outline-none"
                 />
               </label>
               <label className="flex flex-col gap-1.5">
                 <span className="font-body text-label-md text-charcoal font-medium">
-                  Mobile Number
+                  {t("Mobile Number")}
                 </span>
                 <input
                   type="tel"
@@ -161,7 +163,7 @@ export function ContactSection({
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
               <label className="flex flex-col gap-1.5">
                 <span className="font-body text-label-md text-charcoal font-medium">
-                  Email Address
+                  {t("Email Address")}
                 </span>
                 <input
                   type="email"
@@ -174,7 +176,7 @@ export function ContactSection({
               </label>
               <label className="flex flex-col gap-1.5">
                 <span className="font-body text-label-md text-charcoal font-medium">
-                  Required Financial Service
+                  {t("Required Financial Service")}
                 </span>
                 <select
                   id="service-select"
@@ -187,7 +189,7 @@ export function ContactSection({
                 >
                   {SERVICES.map((item) => (
                     <option key={item.id} value={item.value}>
-                      {item.value}
+                      {t(item.value)}
                     </option>
                   ))}
                 </select>
@@ -195,7 +197,7 @@ export function ContactSection({
             </div>
 
             <label className="flex flex-col gap-1.5">
-              <span className="font-body text-label-md text-charcoal font-medium">Message</span>
+              <span className="font-body text-label-md text-charcoal font-medium">{t("Message")}</span>
               <textarea
                 rows={3}
                 value={message}
@@ -214,7 +216,7 @@ export function ContactSection({
                 className="mt-1 sm:mt-0 rounded border-border-subtle text-mint-deep accent-[#459F72]"
               />
               <span className="font-body text-body-sm text-text-secondary">
-                I consent to SA Services contacting me regarding this enquiry.
+                {t("I consent to SA Services contacting me regarding this enquiry.")}
               </span>
             </label>
 
@@ -224,13 +226,13 @@ export function ContactSection({
                 disabled={submitting}
                 className="rounded-full bg-charcoal hover:bg-charcoal/90 disabled:opacity-60 text-pure-white px-7 py-3 font-body font-medium text-label-lg transition-all duration-state-change active:scale-[0.98] text-center cursor-pointer"
               >
-                {submitting ? 'Submitting...' : 'Submit Enquiry'}
+                {submitting ? t('Submitting…') : t('Submit Enquiry')}
               </button>
             </div>
 
             {errorMessage && (
               <p role="alert" className="sa-msg-enter font-body text-body-sm text-red-700 pt-1">
-                {errorMessage}
+                {t(errorMessage)}
               </p>
             )}
             {confirmedEnquiryId && (
