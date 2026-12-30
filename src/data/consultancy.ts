@@ -670,11 +670,9 @@ export const FUTURE_INTEGRATIONS: FutureIntegrationSpec[] = [
 ];
 
 export const CONTACT_INFO = {
-  phone: '+91 22 4000 1820',
-  whatsappUrl:
-    'https://wa.me/912240001820?text=Hello%20SA%20Service%2C%20I%20would%20like%20to%20enquire%20about%20your%20financial%20consultancy%20services.',
   email: 'enquiries@saservice.in',
-  address: '402 Commerce House, Fort, Mumbai 400001',
-  shortAddress: 'Fort, Mumbai 400001',
+  address:
+    '304, Accord Commercial Complex, Opp. Best Bus Depot, Station Road, Goregaon (East), Mumbai-400063',
+  shortAddress: 'Goregaon (East), Mumbai - 400063',
   hours: 'Monday – Saturday, 9:30 AM – 6:30 PM',
 };

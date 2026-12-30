@@ -1,5 +1,5 @@
+import { TrackingConfirmation } from '../components/TrackingConfirmation';
 import { type FormEvent, useEffect, useState } from 'react';
-import { CheckCircle2 } from 'lucide-react';
 import { SERVICES } from '../data/consultancy';
 import {
   containsSensitivePII,
@@ -264,23 +264,8 @@ export function QuickEnquiryForm({
         )}
 
         {confirmedId && (
-          <div
-            role="status"
-            className="sa-msg-enter rounded-xl bg-mint-light/70 border border-mint-deep/30 p-4 space-y-1 font-body text-body-sm text-charcoal"
-          >
-            <div className="flex items-center gap-2 text-mint-deep">
-              <CheckCircle2 className="w-4 h-4 shrink-0" aria-hidden="true" />
-              <span>Thank you for connecting with SA Services.</span>
-            </div>
-            <p className="text-text-secondary">
-              Your enquiry has been received successfully. Our team will get in touch with you
-              shortly.
-            </p>
-            <p className="tabular-nums">
-              Your Enquiry Reference: <span className="text-mint-deep">{confirmedId}</span>
-            </p>
-          </div>
-        )}
+          <TrackingConfirmation id={confirmedId} />
+          )}
       </form>
     </div>
   );

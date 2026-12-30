@@ -1,341 +1,270 @@
-import { type FormEvent, useState } from 'react';
+import { useEffect, useEffectEvent, useRef, useState, type FormEvent } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { MessageSquare, RotateCcw, X } from 'lucide-react';
-import { CONTACT_INFO, SERVICES } from '../data/consultancy';
 import {
-  containsSensitivePII,
-  createIdempotencyKey,
-  getServiceCategoryAndSource,
-  submitEnquiry,
-} from '../utils/enquiryClient';
+  ArrowLeft, ArrowUp, ArrowUpRight, BriefcaseBusiness, Calculator, CalendarDays, ChevronRight,
+  CircleHelp, ClipboardList, FileText, Headphones, House, Landmark, Mail, Phone, MessageCircle,
+  PiggyBank, ReceiptText, RotateCcw, Search, ShieldCheck, UserRound, X,
+  type LucideIcon,
+} from 'lucide-react';
+import { CONTACT_INFO, FAQ_ITEMS, SERVICES } from '../data/consultancy';
+import { CALCULATORS } from '../data/calculators';
+import { parseTrackingId, SERVICES_BY_CODE, serviceCodeFor } from '../../shared/tracking.mjs';
+import { containsSensitivePII } from '../utils/enquiryClient';
+import type { AssistantTarget } from '../utils/assistant';
+import { StaticRobotFallback } from './RobotHeroCanvas';
+import { AssistantForm, type FormKind } from './AssistantForm';
+import { EnquiryTracking } from './EnquiryTracking';
+import './financial-assistant.css';
 
-const INITIAL_MESSAGE =
-  'Hello! Welcome to SA Services. Choose a topic below and I will direct you to the right financial tool or consultant.';
-
-interface QuickAction {
-  label: string;
-  reply: string;
-  route?: string;
-  externalUrl?: string;
-  openEnquiryForm?: boolean;
-}
-
-const QUICK_ACTIONS: QuickAction[] = [
-  {
-    label: 'Check Loan Eligibility',
-    reply: 'Opening our interactive Loan Eligibility Checker to estimate your borrowing range.',
-    route: '/eligibility',
-  },
-  {
-    label: 'Calculate EMI',
-    reply: 'Opening the Financial Calculator Hub with EMI, prepayment, and investment tools.',
-    route: '/tools',
-  },
-  {
-    label: 'Compare Loans',
-    reply: 'Opening our Banking & Financial Institutions Comparison.',
-    route: '/compare',
-  },
-  {
-    label: 'Required Documents',
-    reply: 'Opening the dynamic Document Checklist based on loan type and profile.',
-    route: '/documents',
-  },
-  {
-    label: 'Find Financial Services',
-    reply: 'Opening our Smart Financial Product Finder questionnaire.',
-    route: '/finder',
-  },
-  {
-    label: 'Submit Enquiry',
-    reply: 'Please fill out your details below so our team can assist you.',
-    openEnquiryForm: true,
-  },
-  {
-    label: 'Request Callback',
-    reply: `Please share your details below to schedule a callback — or call ${CONTACT_INFO.phone}.`,
-    openEnquiryForm: true,
-  },
-  {
-    label: 'Connect on WhatsApp',
-    reply: 'Opening WhatsApp to connect directly with an SA Services consultant.',
-    externalUrl: CONTACT_INFO.whatsappUrl,
-  },
+type Screen = AssistantTarget | FormKind | 'services' | 'detail' | 'calculators' | 'faq' | 'recover' | 'help';
+type Step = { screen: Screen; value?: string };
+const contactLinks: typeof CONTACT_INFO & { phone?: string; whatsappUrl?: string } = CONTACT_INFO;
+const home: Step = { screen: 'menu' };
+const menu: [Screen, string, LucideIcon][] = [
+  ['track', 'Track My Enquiry', Search],
+  ['services', 'Explore Financial Services', BriefcaseBusiness],
+  ['enquiry', 'Submit New Enquiry', ClipboardList],
+  ['consultation', 'Book a Consultation', CalendarDays],
+  ['calculators', 'Financial Calculators', Calculator],
+  ['faq', 'Frequently Asked Questions', CircleHelp],
+  ['contact', 'Contact Our Team', Headphones],
 ];
+const icons: Record<string, LucideIcon> = {
+  HL: House, PL: UserRound, BL: BriefcaseBusiness, LAP: Landmark, TX: ReceiptText,
+  IS: ShieldCheck, IW: PiggyBank, CFA: FileText,
+};
+const faq = [
+  ...FAQ_ITEMS.slice(0, 3),
+  { question: 'How do I make a loan enquiry?', answer: 'Choose Submit New Enquiry and select your loan type. The team will contact you to discuss your requirements. A request does not guarantee approval.' },
+  { question: 'How do I book a consultation?', answer: 'Choose Book a Consultation and share a preferred date, time and contact method. Our team will contact you to confirm availability.' },
+  { question: 'How can I track my enquiry?', answer: 'Enter your tracking ID and verify the code sent to your registered email. Refresh Status checks the latest recorded update.' },
+  { question: 'What if I forgot my tracking ID?', answer: 'Choose Forgot Tracking ID and verify your registered email to view matching references.' },
+  { question: 'How do I keep my information private?', answer: 'Enter verification codes only in the verification field. Never send passwords, PAN, Aadhaar, bank details or documents here. Restart the conversation on a shared device.' },
+  { question: 'How do I contact SA Service?', answer: 'Contact Our Team offers a callback request and email support. Our hours are ' + CONTACT_INFO.hours + '.' },
+];
+const faqTargets: Screen[] = ['services','services','services','enquiry','consultation','track','recover','contact','contact'];
 
-interface FinancialAssistantProps {
-  open?: boolean;
-  onOpenChange?: (open: boolean) => void;
+function interpret(text: string): Step {
+  const ref = parseTrackingId(text);
+  if (ref) return { screen: 'track', value: ref.id };
+  const q = text.toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
+  if (/\b(forgot|lost|recover|misplaced|forget|find my)\b/.test(q)) return { screen: 'recover' };
+  if (/\b(track|tracking|progress|status|update|follow up)\b/.test(q) || /^sa-/.test(text.toLowerCase())) return { screen: 'track' };
+  if (/\b(callback|call me|call back)\b/.test(q)) return { screen: 'callback' };
+  if (/\b(speak|contact|talk|someone|whatsapp|email|phone|human|call)\b/.test(q)) return { screen: 'contact' };
+  if (/\b(calculator|calculate|emi|sip|fd|rd|estimate)\b/.test(q)) return { screen: 'calculators' };
+  const questions = [/what services/, /eligib/, /document|paperwork/, /how.*loan/, /how.*consult/, /track/, /lost/, /privacy|safe|security/];
+  const question = questions.findIndex(pattern => pattern.test(q));
+  if (question >= 0) return { screen: 'faq', value: String(question) };
+  const code = Object.keys(SERVICES_BY_CODE).find(key => SERVICES_BY_CODE[key].some(alias =>
+    (' ' + q + ' ').includes(' ' + alias.toLowerCase().replace(/&/g,'and') + ' ')));
+  const service = SERVICES.find(s => serviceCodeFor(s.value) === code);
+  const value = code ? SERVICES_BY_CODE[code][0] : '';
+  if (/\b(book|consultation|appointment|schedule)\b/.test(q)) return {screen:'consultation',value};
+  if (/\b(enquiry|inquiry|submit|apply|request)\b/.test(q)) return {screen:'enquiry',value};
+  if (service) return {screen:'detail',value:service.value};
+  if (code) return {screen:'enquiry',value};
+  if (/\b(services|loans|explore)\b/.test(q)) return {screen:'services'};
+  if (/\b(faq|questions)\b/.test(q)) return {screen:'faq'};
+  if (/^(hi|hello|hey|menu|home|main menu)$/.test(q)) return home;
+  return {screen:'help'};
 }
 
-export function FinancialAssistant({ open: controlledOpen, onOpenChange }: FinancialAssistantProps) {
-  const [internalOpen, setInternalOpen] = useState(false);
-  const [messages, setMessages] = useState<string[]>([INITIAL_MESSAGE]);
-  const [showEnquiryForm, setShowEnquiryForm] = useState(false);
+function Row({ icon: Icon, title, note, onClick, link }: {
+  icon: LucideIcon; title: string; note?: string; onClick?: () => void; link?: string;
+}) {
+  const contents = <><Icon size={19} aria-hidden/><span>{title}{note && <small>{note}</small>}</span>
+    {link ? <ArrowUpRight size={16} aria-hidden/> : <ChevronRight size={16} aria-hidden/>}</>;
+  return link ? <a className="sa-row" href={link} target={link.startsWith('https') ? '_blank' : undefined} rel="noopener noreferrer">{contents}</a>
+    : <button type="button" className="sa-row" onClick={onClick}>{contents}</button>;
+}
 
-  const [fullName, setFullName] = useState('');
-  const [mobile, setMobile] = useState('');
-  const [email, setEmail] = useState('');
-  const [selectedService, setSelectedService] = useState(SERVICES[0].value);
-  const [enquiryMessage, setEnquiryMessage] = useState('');
-  const [consent, setConsent] = useState(false);
-  const [idempotencyKey, setIdempotencyKey] = useState(() => createIdempotencyKey());
-  const [submitting, setSubmitting] = useState(false);
-  const [formError, setFormError] = useState('');
-
+export function FinancialAssistant({ open, onOpenChange }: { open: boolean; onOpenChange: (open: boolean) => void }) {
+  const [steps, setSteps] = useState<Step[]>([home]);
+  const [query, setQuery] = useState('');
+  const [history, setHistory] = useState<{user:string; reply:string}[]>([]);
+  const [tracking, setTracking] = useState({ initialId: '', recover: false, key: 0 });
+  const [warning, setWarning] = useState('');
+  const dialog = useRef<HTMLDialogElement>(null);
+  const scroll = useRef<HTMLDivElement>(null);
+  const content = useRef<HTMLDivElement>(null);
   const navigate = useNavigate();
-
-  const isOpen = controlledOpen ?? internalOpen;
-  const setOpen = (next: boolean | ((prev: boolean) => boolean)) => {
-    const resolved = typeof next === 'function' ? next(isOpen) : next;
-    if (onOpenChange) {
-      onOpenChange(resolved);
-    } else {
-      setInternalOpen(resolved);
+  const {screen, value = ''} = steps[steps.length - 1];
+  const service = SERVICES.find(item => item.value === value);
+  const isTracking = screen === 'track' || screen === 'recover';
+  function go(next: Screen, param = '') {
+    setWarning('');
+    setQuery('');
+    if (next === 'track' || next === 'recover') {
+      setTracking(prev => prev.recover !== (next === 'recover') || param
+        ? {initialId:param, recover:next === 'recover', key:prev.key + 1} : prev);
     }
-  };
+    setSteps(prev => next === 'menu' ? [home] : [...prev, {screen:next, value:param}]);
+  }
+  function back() {
+    setWarning('');
+    const previous = steps[steps.length - 2];
+    if (previous?.screen === 'track' || previous?.screen === 'recover') {
+      setTracking(t => t.recover === (previous.screen === 'recover') ? t :
+        {key:t.key + 1, recover:previous.screen === 'recover', initialId:previous.value || ''});
+    }
+    setSteps(prev => prev.length > 1 ? prev.slice(0,-1) : [home]);
+  }
+  function reset() {
+    go('menu');
+    setHistory([]);
+    setTracking(t => ({key:t.key + 1, initialId:'', recover:false}));
+  }
+  function visit(url: string) {
+    onOpenChange(false);
+    navigate(url);
+  }
+  const receive = useEffectEvent((event: Event) => {
+    const action = (event as CustomEvent<{target: AssistantTarget; value: string}>).detail;
+    go(action.target, action.value);
+    onOpenChange(true);
+  });
+  useEffect(() => {
+    const listener = (event: Event) => receive(event);
+    window.addEventListener('sa:assistant', listener);
+    return () => window.removeEventListener('sa:assistant', listener);
+  }, []);
+  useEffect(() => {
+    const element = dialog.current!;
+    if (!open) {
+      if (!element.open) return;
+      const timer = window.setTimeout(() => element.close(), matchMedia('(prefers-reduced-motion: reduce)').matches ? 0 : 260);
+      return () => window.clearTimeout(timer);
+    }
+    if (!element.open) element.showModal();
+    const viewport = window.visualViewport;
+    const resize = () => {
+      element.style.setProperty('--chat-height', (viewport?.height || window.innerHeight) + 'px');
+      element.style.setProperty('--chat-top', (viewport?.offsetTop || 0) + 'px');
+    };
+    resize();
+    viewport?.addEventListener('resize', resize);
+    viewport?.addEventListener('scroll', resize);
+    return () => {
+      viewport?.removeEventListener('resize', resize);
+      viewport?.removeEventListener('scroll', resize);
+    };
+  }, [open]);
+  useEffect(() => {
+    if (!open) return;
+    if (scroll.current && content.current) scroll.current.scrollTop = content.current.offsetTop;
+    content.current?.focus({preventScroll:true});
+  }, [steps, open, history]);
 
-  function handleAction(action: QuickAction) {
-    setMessages((prev) => [...prev, action.reply]);
-
-    if (action.openEnquiryForm) {
-      setShowEnquiryForm(true);
-      setFormError('');
+  function ask(event: FormEvent) {
+    event.preventDefault();
+    const text = query.trim();
+    if (!text) return;
+    if (containsSensitivePII(text) || /\d{6,}|@/.test(text) && !parseTrackingId(text)) {
+      setWarning('Please use the secure form fields for contact details and codes.');
+      setQuery('');
       return;
     }
-
-    if (action.externalUrl) {
-      window.open(action.externalUrl, '_blank', 'noopener,noreferrer');
-      return;
-    }
-
-    if (action.route) {
-      setOpen(false);
-      navigate(action.route);
-    }
+    if (text.toLowerCase() === 'back') return back();
+    const next = interpret(text);
+    const label = menu.find(([key]) => key === next.screen)?.[1] ||
+      ({recover:'Forgot Tracking ID', detail:next.value, callback:'Request a callback', menu:'Main menu'} as Record<string,string>)[next.screen] || 'Contact our team for help';
+    setHistory(h => [...h.slice(-19), {user: parseTrackingId(text) ? 'Track my enquiry' : text, reply:label}]);
+    go(next.screen, next.value);
   }
 
-  async function handleChatEnquirySubmit(e: FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    setFormError('');
-
-    const name = fullName.trim();
-    const phone = mobile.trim();
-    const mail = email.trim();
-
-    if (!name || phone.replace(/\D/g, '').length < 10 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(mail)) {
-      setFormError('Enter your name, 10-digit mobile number, and valid email.');
-      return;
-    }
-    if (!consent) {
-      setFormError('Please confirm consent before submitting.');
-      return;
-    }
-    if (containsSensitivePII(enquiryMessage)) {
-      setFormError('Do not enter Aadhaar, PAN, or banking credentials.');
-      return;
-    }
-
-    const meta = getServiceCategoryAndSource(selectedService);
-
-    setSubmitting(true);
-    const result = await submitEnquiry({
-      fullName: name,
-      mobile: phone,
-      email: mail,
-      serviceCategory: meta.category,
-      selectedService,
-      enquiryMessage: enquiryMessage.trim(),
-      enquirySource: 'SA Financial Assistant',
-      consent: true,
-      idempotencyKey,
-    });
-    setSubmitting(false);
-
-    if (!result.ok) {
-      setFormError(result.error);
-      return;
-    }
-
-    setMessages((prev) => [
-      ...prev,
-      `Thank you for connecting with SA Services. Your enquiry has been received successfully. Your Enquiry Reference: ${result.enquiryId}`,
-    ]);
-    setShowEnquiryForm(false);
-    setFullName('');
-    setMobile('');
-    setEmail('');
-    setEnquiryMessage('');
-    setConsent(false);
-    setIdempotencyKey(createIdempotencyKey());
-  }
-
-  return (
-    <div className="fixed bottom-4 right-4 md:bottom-6 md:right-6 z-50 flex flex-col items-end">
-      {/* Smooth animated expand/collapse dialog */}
-      <div
-        role="dialog"
-        aria-label="SA Financial Assistant"
-        aria-hidden={!isOpen}
-        className={`mb-3 w-72 sm:w-80 bg-pure-white border border-border-subtle rounded-2xl shadow-xl overflow-hidden origin-bottom-right transition-all duration-300 sa-ease ${
-          isOpen
-            ? 'opacity-100 scale-100 translate-y-0 pointer-events-auto'
-            : 'opacity-0 scale-95 translate-y-3 pointer-events-none h-0 mb-0 border-0'
-        }`}
-      >
-        <div className="bg-charcoal text-pure-white px-4 py-3 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full bg-mint-primary" aria-hidden="true" />
-            <span className="font-body font-medium text-label-lg">SA Financial Assistant</span>
-          </div>
-          <div className="flex items-center gap-2">
-            <button
-              type="button"
-              tabIndex={isOpen ? 0 : -1}
-              aria-label="Restart conversation"
-              onClick={() => {
-                setMessages([INITIAL_MESSAGE]);
-                setShowEnquiryForm(false);
-                setFormError('');
-              }}
-              className="p-1 rounded hover:bg-pure-white/10 text-pure-white cursor-pointer"
-            >
-              <RotateCcw className="w-3.5 h-3.5" aria-hidden="true" />
-            </button>
-            <button
-              type="button"
-              tabIndex={isOpen ? 0 : -1}
-              aria-label="Close assistant"
-              onClick={() => setOpen(false)}
-              className="p-1 rounded hover:bg-pure-white/10 text-pure-white cursor-pointer"
-            >
-              <X className="w-4 h-4" aria-hidden="true" />
-            </button>
-          </div>
-        </div>
-
-        <div className="p-3.5 space-y-2 max-h-56 overflow-y-auto bg-off-white">
-          {messages.map((msg, idx) => (
-            <div
-              key={`${idx}-${msg.slice(0, 12)}`}
-              className="sa-msg-enter bg-pure-white border border-border-subtle rounded-xl p-2.5 font-body text-body-sm text-charcoal"
-            >
-              {msg}
+  const contact = () => go('contact');
+  return <>
+    <button type="button" className="sa-launcher" aria-label="Open SA Financial Assistant" aria-expanded={open}
+      onClick={() => onOpenChange(true)}><StaticRobotFallback portrait/></button>
+    <dialog ref={dialog} className="sa-assistant" data-visible={open} aria-label="SA Financial Assistant"
+      onCancel={e => { e.preventDefault(); onOpenChange(false); }}
+      onClick={e => { if (e.target === dialog.current) onOpenChange(false); }}>
+      <div className="sa-shell">
+        <header className="sa-chat-head">
+          {screen !== 'menu' && <button type="button" aria-label="Back" onClick={back}><ArrowLeft size={20}/></button>}
+          <span className="sa-avatar"><StaticRobotFallback portrait/></span>
+          <div><strong>SA Financial Assistant</strong><small>SA Service</small></div>
+          <button type="button" aria-label="Restart conversation" onClick={reset}><RotateCcw size={17}/></button>
+          <button type="button" aria-label="Close assistant" onClick={() => onOpenChange(false)}><X size={21}/></button>
+        </header>
+        <div className="sa-scroll" ref={scroll}>
+          {history.length > 0 && <div className="sa-conversation" role="log" aria-label="Conversation history">
+            {history.map(({user,reply},i) => <div key={i}><p>{user}</p><span>{reply}</span></div>)}
+          </div>}
+          <div ref={content} tabIndex={-1} className="sa-content" aria-label="Current step">
+            <div className="sa-view" key={steps.length + screen + value}>
+              {screen === 'menu' && <>
+                <div className="sa-welcome">
+                  <h2>Welcome to SA Service.</h2>
+                  <p>Your financial journey, simplified. How can we assist you today?</p>
+                </div>
+                <div className="sa-options">
+                  {menu.map(([key,title,Icon]) => <button type="button" key={key} onClick={() => go(key)}>
+                    <span><Icon size={key === 'track' ? 21 : 19} aria-hidden/></span>
+                    <strong>{title}</strong>
+                    {key === 'track' ? <ArrowUpRight size={22} aria-hidden/> : <ChevronRight size={16} aria-hidden/>}
+                  </button>)}
+                </div>
+              </>}
+              {screen === 'services' && <>
+                <h2>Explore Financial Services</h2>
+                <p>Choose a service to see the requirements and next steps.</p>
+                {SERVICES.map(s => <Row key={s.id} title={s.value} icon={icons[serviceCodeFor(s.value)] || BriefcaseBusiness} onClick={() => go('detail', s.value)}/>)}
+                <Row icon={Search} title="Find Financial Services" onClick={() => visit('/finder')}/>
+                <Row icon={ClipboardList} title="Required Documents" onClick={() => visit('/documents')}/>
+                <Row icon={Landmark} title="Compare Loans" onClick={() => visit('/compare')}/>
+              </>}
+              {screen === 'detail' && service && <>
+                <h2>{service.value}</h2><p>{service.description}</p>
+                {[['General eligibility', service.eligibility], ['Typical documents', service.documents]].map(([label,items]) =>
+                  <details key={String(label)}><summary>{label}</summary><ul>{(items as string[]).map(item => <li key={item}>{item}</li>)}</ul></details>)}
+                <button className="sa-primary" onClick={() => go('enquiry', value)}>Submit Enquiry <ArrowUpRight size={16}/></button>
+                <Row icon={CalendarDays} title="Book a Consultation" onClick={() => go('consultation',value)}/>
+                <Row icon={Calculator} title={service.calculatorLabel} onClick={() => visit('/tools?calc=' + service.calculatorId)}/>
+                <Row icon={FileText} title="View Full Service" onClick={() => visit('/services/' + service.slug)}/>
+              </>}
+              {screen === 'calculators' && <>
+                <h2>Financial Calculators</h2>
+                <p>Open a calculator to adjust its assumptions. Estimates use your inputs and do not guarantee returns or approval.</p>
+                <Row icon={ClipboardList} title="Check Loan Eligibility" onClick={() => visit('/eligibility')}/>
+                {CALCULATORS.map(c => <Row key={c.id} icon={Calculator} title={c.label} note={c.subtitle} onClick={() => visit('/tools?calc=' + c.id)}/>)}
+              </>}
+              {screen === 'faq' && <>
+                <h2>Frequently Asked Questions</h2>
+                {faq.map(({question,answer},i) => <details key={question} open={value === String(i)}>
+                  <summary>{question}</summary><p>{answer}</p>
+                  <button className="sa-link" onClick={() => go(faqTargets[i])}>{menu.find(m => m[0] === faqTargets[i])?.[1] || 'Forgot Tracking ID'} →</button>
+                </details>)}
+              </>}
+              {(screen === 'contact' || screen === 'help' || (screen === 'detail' && !service)) && <>
+                <h2>Contact Our Team</h2>
+                {screen !== 'contact' && <p>I don’t have a reliable answer for that. Our team can help with your specific question.</p>}
+                <p>{CONTACT_INFO.hours}</p>
+                <Row icon={Headphones} title="Request a callback" onClick={() => go('callback')}/>
+                {contactLinks.phone && <Row icon={Phone} title="Call SA Service" note={contactLinks.phone} link={'tel:' + contactLinks.phone.replace(/\s/g,'')}/>}
+                {contactLinks.whatsappUrl && <Row icon={MessageCircle} title="WhatsApp consultation" link={contactLinks.whatsappUrl}/>}
+                <Row icon={Mail} title="Send an email" note={CONTACT_INFO.email} link={'mailto:' + CONTACT_INFO.email}/>
+                <Row icon={ArrowUpRight} title="Visit Contact Us" onClick={() => visit('/#contact')}/>
+              </>}
             </div>
-          ))}
-
-          {showEnquiryForm && (
-            <form
-              onSubmit={handleChatEnquirySubmit}
-              noValidate
-              className="sa-msg-enter bg-pure-white border border-border-subtle rounded-xl p-3 space-y-2"
-            >
-              <input
-                type="text"
-                placeholder="Full Name *"
-                value={fullName}
-                onChange={(e) => setFullName(e.target.value)}
-                className="w-full rounded-md border border-border-subtle bg-off-white px-2.5 py-1.5 font-body text-[12px] text-charcoal"
-              />
-              <input
-                type="tel"
-                placeholder="Mobile Number *"
-                value={mobile}
-                onChange={(e) => setMobile(e.target.value)}
-                className="w-full rounded-md border border-border-subtle bg-off-white px-2.5 py-1.5 font-body text-[12px] text-charcoal"
-              />
-              <input
-                type="email"
-                placeholder="Email Address *"
-                value={email}
-                onChange={(e) => setEmail(e.target.value)}
-                className="w-full rounded-md border border-border-subtle bg-off-white px-2.5 py-1.5 font-body text-[12px] text-charcoal"
-              />
-              <select
-                value={selectedService}
-                onChange={(e) => setSelectedService(e.target.value)}
-                className="w-full rounded-md border border-border-subtle bg-off-white px-2.5 py-1.5 font-body text-[12px] text-charcoal"
-              >
-                {SERVICES.map((s) => (
-                  <option key={s.id} value={s.value}>
-                    {s.value}
-                  </option>
-                ))}
-              </select>
-              <input
-                type="text"
-                placeholder="Brief requirement (optional)"
-                value={enquiryMessage}
-                onChange={(e) => setEnquiryMessage(e.target.value)}
-                className="w-full rounded-md border border-border-subtle bg-off-white px-2.5 py-1.5 font-body text-[12px] text-charcoal"
-              />
-              <label className="flex items-start gap-1.5 cursor-pointer">
-                <input
-                  type="checkbox"
-                  checked={consent}
-                  onChange={(e) => setConsent(e.target.checked)}
-                  className="mt-0.5 rounded border-border-subtle accent-[#459F72]"
-                />
-                <span className="font-body text-[11px] text-text-secondary">
-                  I consent to SA Services contacting me.
-                </span>
-              </label>
-              {formError && (
-                <p role="alert" className="font-body text-[11px] text-red-700">
-                  {formError}
-                </p>
-              )}
-              <div className="flex gap-2">
-                <button
-                  type="submit"
-                  disabled={submitting}
-                  className="flex-1 rounded-full bg-charcoal text-pure-white py-1.5 font-body text-[11px] disabled:opacity-60 cursor-pointer"
-                >
-                  {submitting ? 'Sending...' : 'Send Enquiry'}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setShowEnquiryForm(false)}
-                  className="rounded-full border border-border-subtle px-3 py-1.5 font-body text-[11px] text-text-secondary cursor-pointer"
-                >
-                  Cancel
-                </button>
-              </div>
-            </form>
-          )}
-
-          <p className="font-body text-[11px] text-text-secondary px-1">
-            Note: Do not share Aadhaar, PAN, or bank credentials here.
-          </p>
+            {steps.map((step, i) => (step.screen === 'consultation' || step.screen === 'callback' || step.screen === 'enquiry') &&
+              <div key={i + step.screen + step.value} hidden={i !== steps.length - 1} className="sa-msg-enter">
+                <AssistantForm kind={step.screen} service={step.value || ''} contact={contact}/>
+              </div>)}
+            <EnquiryTracking key={tracking.key} {...{initialId:tracking.initialId, recover:tracking.recover}} active={open && isTracking}
+              contact={contact} onTrack={ref => go('track',ref)} onRecovery={() => go('recover')}/>
+          </div>
         </div>
-
-        <div className="p-3 bg-pure-white border-t border-border-subtle flex flex-wrap gap-1.5">
-          {QUICK_ACTIONS.map((action, index) => (
-            <button
-              key={action.label}
-              type="button"
-              tabIndex={isOpen ? 0 : -1}
-              style={{ transitionDelay: isOpen ? `${index * 35}ms` : '0ms' }}
-              onClick={() => handleAction(action)}
-              className={`px-2.5 py-1.5 rounded-full border border-border-subtle bg-off-white hover:border-mint-deep hover:bg-mint-light font-body text-[11px] font-medium text-charcoal transition-all duration-200 sa-ease cursor-pointer ${
-                isOpen ? 'opacity-100 translate-y-0' : 'opacity-0 translate-y-1'
-              }`}
-            >
-              {action.label}
-            </button>
-          ))}
-        </div>
+        <footer className="sa-compose">
+          {screen !== 'menu' && <button className="sa-main-menu" onClick={() => go('menu')}><House size={14}/> Back to Main Menu</button>}
+          {warning && <p role="alert">{warning}</p>}
+          <form onSubmit={ask}>
+            <input aria-label="Ask SA Financial Assistant" placeholder="Ask a question or enter an ID" value={query} onChange={e => setQuery(e.target.value)} maxLength={180} autoComplete="off"/>
+            <button type="submit" disabled={!query.trim()} aria-label="Send message"><ArrowUp size={20}/></button>
+          </form>
+        </footer>
       </div>
-
-      <button
-        type="button"
-        aria-expanded={isOpen}
-        aria-label="Open SA Financial Assistant"
-        onClick={() => setOpen((prev) => !prev)}
-        className="w-12 h-12 md:w-14 md:h-14 rounded-full bg-mint-primary hover:bg-mint-deep hover:text-pure-white text-charcoal border border-charcoal/15 inline-flex items-center justify-center shadow-lg transition-all duration-state-change active:scale-[0.96] cursor-pointer"
-      >
-        <MessageSquare className="w-5 h-5 md:w-6 md:h-6" aria-hidden="true" />
-      </button>
-    </div>
-  );
+    </dialog>
+  </>;
 }

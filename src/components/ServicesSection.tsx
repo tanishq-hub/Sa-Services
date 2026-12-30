@@ -1,3 +1,4 @@
+import { openAssistant } from '../utils/assistant';
 import { useRef } from 'react';
 import { Link } from 'react-router-dom';
 import { ArrowRight, ArrowUpRight, Calculator, CheckCircle2, FileText } from 'lucide-react';
@@ -142,9 +143,10 @@ export function ServicesSection({ selectedService, onSelectService }: ServicesSe
           )}
 
           <Reveal active={inView} delayMs={360} durationMs={650} y={12}>
-            <a
-              href="#contact"
-              className="group block bg-charcoal hover:bg-charcoal/90 text-pure-white rounded-xl p-4 md:p-5 transition-colors duration-state-change"
+            <button
+              type="button"
+              onClick={() => openAssistant('consultation', selectedService?.value)}
+              className="group block w-full text-left cursor-pointer bg-charcoal hover:bg-charcoal/90 text-pure-white rounded-xl p-4 md:p-5 transition-colors duration-state-change"
             >
               <span className="font-headline font-medium text-title-md text-mint-primary block mb-1">
                 Need financial guidance?
@@ -156,7 +158,7 @@ export function ServicesSection({ selectedService, onSelectService }: ServicesSe
                   aria-hidden="true"
                 />
               </span>
-            </a>
+            </button>
           </Reveal>
         </div>
       </div>

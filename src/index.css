@@ -256,7 +256,7 @@ html {
 }
 
 .sa-msg-enter {
-  animation: sa-msg-enter 240ms var(--ease-editorial) both;
+  animation: sa-msg-enter 300ms var(--ease-editorial) both;
 }
 
 /* Nav link animated underline */

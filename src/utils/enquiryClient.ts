@@ -1,3 +1,4 @@
+import { serviceCodeFor } from '../../shared/tracking.mjs';
 export const ENQUIRY_ERROR_MESSAGE =
   "We couldn't submit your enquiry at the moment. Please try again shortly or contact us directly.";
 
@@ -13,6 +14,7 @@ export interface EnquirySubmissionInput {
   enquirySource: string;
   consent: boolean;
   idempotencyKey: string;
+  consultation?: { date: string; time: string; mode: string };
   companyWebsite?: string; // Honeypot field
 }
 
@@ -95,6 +97,7 @@ export async function submitEnquiry(
       headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({
         ...input,
+        serviceCode: serviceCodeFor(input.selectedService, input.serviceCategory),
         enquirySource: appendCampaignAttribution(input.enquirySource),
       }),
     });

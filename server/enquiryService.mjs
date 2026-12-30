@@ -1,3 +1,4 @@
+import { serviceCodeFor, parseTrackingId } from '../shared/tracking.mjs';
 import crypto from 'node:crypto';
 
 const GENERIC_ERROR_MESSAGE =
@@ -48,11 +49,21 @@ function getAllowedOrigins() {
     .filter(Boolean);
 }
 
-export function isOriginAllowed(originHeader) {
+export function isOriginAllowed(originHeader, hostHeader) {
   const allowed = getAllowedOrigins();
   if (allowed.length === 0 || !originHeader) return true;
   const normalized = String(originHeader).trim().replace(/\/$/, '');
-  return allowed.includes(normalized);
+  if (allowed.includes(normalized)) return true;
+  if (hostHeader) {
+    const cleanHost = String(hostHeader).trim().toLowerCase();
+    try {
+      const parsed = new URL(normalized);
+      if (parsed.host.toLowerCase() === cleanHost) return true;
+    } catch {
+      // Ignore malformed Origin headers
+    }
+  }
+  return false;
 }
 
 function checkRateLimit(clientIp) {
@@ -78,10 +89,11 @@ function checkRateLimit(clientIp) {
 export async function processEnquirySubmission({
   body,
   origin,
+  host,
   clientIp,
   fetchImpl = globalThis.fetch,
 }) {
-  if (!isOriginAllowed(origin)) {
+  if (!isOriginAllowed(origin, host)) {
     return { status: 403, body: { ok: false, error: 'Origin not allowed.' } };
   }
 
@@ -155,12 +167,25 @@ export async function processEnquirySubmission({
     };
   }
 
-  const idempotencyKey =
-    sanitizeText(payload.idempotencyKey, 80) ||
-    crypto
-      .createHash('sha256')
-      .update(`${mobile}|${email}|${selectedService}|${enquiryMessage.slice(0, 80)}`)
-      .digest('hex');
+  const serviceCode = serviceCodeFor(selectedService, serviceCategory);
+  const consultation = payload.consultation;
+  if (consultation !== undefined) {
+    const date = consultation?.date;
+    const time = consultation?.time;
+    const when = Date.parse(date + 'T' + time + ':00+05:30');
+    if (typeof date !== 'string' || !/^\d{4}-\d{2}-\d{2}$/.test(date) ||
+        typeof time !== 'string' || !/^([01]\d|2[0-3]):[0-5]\d$/.test(time) ||
+        !Number.isFinite(when) || when <= Date.now() ||
+        new Date(when + 330 * 60000).toISOString().slice(0, 10) !== date ||
+        !['Phone', 'Email', 'WhatsApp'].includes(consultation.mode)) {
+      return { status: 400, body: { ok: false, error: 'Choose a valid future consultation time in IST and contact method.' } };
+    }
+  }
+
+  const idempotencyKey = crypto.createHash('sha256').update(JSON.stringify([
+    sanitizeText(payload.idempotencyKey, 80), mobile, email, selectedService,
+    fullName, city, customerType, enquiryMessage, consultation?.date, consultation?.time, consultation?.mode,
+  ])).digest('hex');
 
   const cached = idempotencyStore.get(idempotencyKey);
   if (cached && Date.now() - cached.storedAt < IDEMPOTENCY_TTL_MS) {
@@ -171,7 +196,7 @@ export async function processEnquirySubmission({
   const webhookSecret = String(process.env.APPS_SCRIPT_SECRET || '').trim();
   const spreadsheetId = String(process.env.GOOGLE_SPREADSHEET_ID || '').trim();
 
-  if (!webhookUrl) {
+  if (!webhookUrl || !webhookSecret) {
     console.error('[SA Services API] Google Apps Script integration URL is not configured.');
     return {
       status: 503,
@@ -197,9 +222,14 @@ export async function processEnquirySubmission({
         email,
         city,
         serviceCategory,
+        serviceCode,
+        consultation: consultation && {date: consultation.date, time: consultation.time, mode: consultation.mode},
         selectedService,
         customerType,
-        enquiryMessage,
+        // Older Sheets deployments only store the message and ignore consultation fields.
+        enquiryMessage: consultation
+          ? `Preferred appointment: ${consultation.date} ${consultation.time} IST (${consultation.mode})\n${enquiryMessage}`
+          : enquiryMessage,
         enquirySource,
         consent: true,
       }),
@@ -213,10 +243,16 @@ export async function processEnquirySubmission({
       scriptData = null;
     }
 
-    if (!scriptRes.ok || !scriptData || scriptData.ok !== true || !scriptData.enquiryId) {
-      console.error(
-        `[SA Services API] Apps Script returned error status=${scriptRes.status}`,
-      );
+    if (!scriptRes.ok || !scriptData || scriptData.ok !== true || !parseTrackingId(scriptData.enquiryId)) {
+      if (!scriptData && /<html/i.test(rawText)) {
+        console.error(
+          `[SA Services API] Apps Script returned HTML instead of JSON (status=${scriptRes.status}). Check that APPS_SCRIPT_WEBHOOK_URL ends in /exec and Web App access is set to "Anyone".`,
+        );
+      } else {
+        console.error(
+          `[SA Services API] Apps Script returned error status=${scriptRes.status} reason=${scriptData?.error || 'invalid_response'}`,
+        );
+      }
       return {
         status: 502,
         body: { ok: false, error: GENERIC_ERROR_MESSAGE },

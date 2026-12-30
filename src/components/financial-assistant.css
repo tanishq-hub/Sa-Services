@@ -1,0 +1,148 @@
+.sa-launcher, .sa-assistant, .sa-confirm {
+  font: 400 14px/1.5 Inter, Arial, sans-serif;
+  color: #212121;
+  --chat-ease: cubic-bezier(.22,1,.36,1);
+}
+.sa-launcher {
+  position: fixed; z-index: 48;
+  bottom: max(20px, env(safe-area-inset-bottom)); right: max(20px, env(safe-area-inset-right));
+  height: 60px; width: 60px; border-radius: 50%; padding: 4px;
+  background: #6CE3A3; border: 2px solid white; cursor: pointer;
+  box-shadow: 0 4px 18px #21212125; animation: sa-msg-enter .4s var(--chat-ease);
+  transition: transform .3s var(--chat-ease);
+}
+.sa-launcher:hover { transform: translateY(-4px) rotate(-6deg); }
+.sa-launcher[aria-expanded=true] { visibility: hidden; }
+body:has(.sa-assistant[open]) { overflow: hidden; }
+.sa-assistant {
+  position: fixed; inset: auto max(22px,env(safe-area-inset-right)) max(22px,env(safe-area-inset-bottom)) auto;
+  height: min(738px, calc(var(--chat-height,100dvh) - 44px)); width: min(438px, 96vw);
+  max-width: none; max-height: none; margin: 0; padding: 0; border: 0;
+  background: #fff; border-radius: 26px; overflow: hidden;
+  box-shadow: 0 12px 48px #21212126, 0 0 0 1px #2121210a;
+  transform-origin: bottom right;
+}
+.sa-assistant[open] { animation: assistant-in .35s var(--chat-ease) both; }
+.sa-assistant[open][data-visible=false] { animation: assistant-out .26s var(--chat-ease) both; }
+.sa-assistant::backdrop { background: #171e1b35; }
+@keyframes assistant-in { from {opacity:0;transform:translateY(14px) scale(.96)} to {opacity:1;transform:none} }
+@keyframes assistant-out { to {opacity:0; transform:translateY(10px) scale(.97)} }
+.sa-shell { display: flex; flex-direction: column; height: 100%; }
+.sa-assistant :is(button, summary), .sa-confirm button { cursor:pointer; }
+.sa-assistant :is(button,a,input,select,textarea,summary), .sa-confirm button {
+  font-family: inherit; transition: background-color .28s var(--chat-ease), border-color .28s var(--chat-ease), transform .28s var(--chat-ease);
+}
+.sa-assistant button:active, .sa-confirm button:active { transform:scale(.98); }
+.sa-assistant :is(button,a,input,select,textarea,summary):focus-visible, .sa-confirm button:focus-visible, .sa-launcher:focus-visible {
+  outline: 3px solid #347d57; outline-offset: 2px;
+}
+.sa-assistant button:disabled { cursor:default; opacity:.64; }
+.sa-chat-head { flex:none; background:#212121; color:white; display:flex; gap:10px; padding:16px 16px 16px 21px; align-items:center; }
+.sa-avatar { background:#6ce3a3; width:44px; height:44px; overflow:hidden; border-radius:50%; padding:2px; flex:none; }
+.sa-avatar svg { transition:transform .35s var(--chat-ease); }
+.sa-avatar:hover svg { transform:rotate(8deg); }
+.sa-chat-head div { flex:1; line-height:1.35; }
+.sa-chat-head strong { font-size:16px; font-weight:600; letter-spacing:-.35px; }
+.sa-chat-head small { display:block; font-size:12px; color:#6ce3a3; margin-top:3px; }
+.sa-chat-head button { color:white; display:grid; place-items:center; padding:8px; border-radius:50%; }
+.sa-chat-head button:hover { background:#ffffff20; }
+.sa-assistant .sa-chat-head button:focus-visible { outline-color:#6ce3a3; }
+.sa-scroll { flex:1; overflow:auto; position:relative; overscroll-behavior:contain; scrollbar-width:thin; overflow-wrap:anywhere; }
+.sa-content { padding:21px 22px; outline:none; min-height:100%; }
+.sa-view, .sa-form, .sa-form fieldset, .sa-options {
+  display:grid; grid-template-columns:minmax(0,1fr); gap:11px; min-width:0;
+}
+.sa-view { animation:sa-msg-enter .32s var(--chat-ease) both; }
+.sa-view:empty { display:none; }
+.sa-assistant h2, .sa-confirm h3 { font:600 21px/1.3 Inter,Arial,sans-serif; letter-spacing:-.65px; }
+.sa-view p, .sa-form p, .sa-confirm p { color:#666; font-size:14px; line-height:1.55; }
+.sa-welcome { margin:1px 0 6px; }
+.sa-welcome h2 { font-size:24px; }
+.sa-welcome p { margin-top:6px; max-width:35ch; }
+.sa-options { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.sa-options button, .sa-row {
+  border:1px solid #e1e5e2; background:white; border-radius:15px; padding:13px 14px;
+  display:flex; align-items:center; gap:12px; text-align:left; width:100%; font-weight:500;
+  text-decoration:none; color:#212121;
+}
+.sa-options button { animation:sa-msg-enter .34s var(--chat-ease) backwards; }
+.sa-options button:nth-child(n+2) { animation-delay:35ms; }
+.sa-options button:nth-child(n+4) { animation-delay:65ms; }
+.sa-options button:nth-child(n+6) { animation-delay:95ms; }
+.sa-options button span { display:grid; place-items:center; background:#e5f8ee; color:#226645; border-radius:11px; width:34px; height:34px; flex:none; }
+.sa-options button strong { font-weight:600; font-size:14px; line-height:1.32; letter-spacing:-.22px; }
+.sa-options button > svg, .sa-row > svg:last-child { margin-left:auto; color:#666; flex:none; }
+.sa-options button:first-child, .sa-options button:nth-last-child(-n+2) { grid-column:1/-1; }
+.sa-options button:first-child { background:#6ce3a3; border-color:transparent; min-height:65px; }
+.sa-options button:first-child strong { font-size:16px; }
+.sa-options button:first-child span { background:#212121; color:#6ce3a3; }
+.sa-options button:first-child > svg { color:#212121; }
+.sa-options button:nth-child(n+2):nth-child(-n+5) {
+  display:grid; grid-template-columns:1fr auto; row-gap:8px; align-content:start; background:#f8faf9;
+}
+.sa-options button:nth-child(n+2):nth-child(-n+5) strong { grid-area:2/1/3/3; max-width:16ch; overflow-wrap:normal; text-wrap:balance; }
+.sa-options button:nth-last-child(-n+2) { padding-block:9px; }
+.sa-options button:nth-last-child(-n+2) span { color:#212121; background:#f5f5f5; }
+.sa-options button:hover, .sa-row:hover, .sa-confirm button:hover { border-color:#459f72; background:#effbf4; }
+.sa-options button:first-child:hover { background:#84eab3; }
+.sa-row svg:first-child { flex:none; color:#347d57; }
+.sa-row small { display:block; font-size:12px; margin-top:2px; color:#666; font-weight:400; }
+.sa-assistant details { border:1px solid #e1e1e1; border-radius:14px; padding:13px 16px; }
+.sa-assistant summary { font-weight:600; }
+.sa-assistant details :is(ul,p,button) { margin-top:10px; }
+.sa-assistant ul { list-style:disc; padding-left:18px; }
+.sa-assistant li { margin:5px 0; }
+.sa-assistant .sa-link { font-weight:600; color:#286343; text-decoration:underline; }
+.sa-chat-head, .sa-compose { flex-shrink:0; }
+.sa-compose { padding:12px 18px 16px; background:white; border-top:1px solid #eee; }
+.sa-compose form { display:flex; align-items:center; border-radius:25px; border:1px solid #e1e1e1; background:#f5f5f5; padding:5px 5px 5px 15px; gap:4px; }
+.sa-compose form:focus-within { border-color:#347d57; box-shadow:0 0 0 2px #e5f8ee; }
+.sa-compose form input { flex:1; min-width:0; font-weight:400; font-size:14px; }
+.sa-compose form input:focus-visible { outline:none; }
+.sa-compose input::placeholder, .sa-form input::placeholder, .sa-form textarea::placeholder { color:#666; font-size:13px; }
+.sa-compose form button { border-radius:50%; display:grid; place-items:center; width:37px; height:37px; background:#212121; color:#6ce3a3; }
+.sa-compose .sa-main-menu { display:flex; align-items:center; margin:0 auto 12px; gap:7px; color:#2d6044; font-size:13px; font-weight:600; }
+.sa-conversation { padding:15px 20px 0; font-size:13px; }
+.sa-conversation p,.sa-conversation span { display:block; margin:6px 0; padding:9px 13px; border-radius:14px; width:fit-content; max-width:90%; background:#f5f5f5; }
+.sa-conversation p { margin-left:auto; background:#d9f8e7; }
+.sa-form label { display:grid; min-width:0; gap:5px; font-size:13px; font-weight:600; }
+.sa-form :is(input:not([type=checkbox]),textarea,select) {
+  padding:10px 11px; width:100%; min-width:0; box-sizing:border-box; font-size:14px; font-weight:400;
+  border-radius:10px; background:#fafafa; border:1px solid #ddd;
+}
+.sa-pair { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+.sa-form .sa-consent { display:flex; gap:9px; align-items:flex-start; font-weight:400; }
+.sa-consent input { margin-top:3px; accent-color:#347d57; }
+.sa-form fieldset p { font-size:12px; }
+.sa-primary, .sa-confirm button { padding:12px 16px; display:flex; align-items:center; justify-content:center; gap:8px; border-radius:24px; font-weight:600; }
+.sa-primary, .sa-confirm button:first-of-type { background:#212121; color:white; }
+.sa-primary:hover, .sa-confirm button:first-of-type:hover { background:#2a553e; }
+.sa-confirm { display:grid; gap:12px; background:white; padding:18px; border:1px solid #dbe8df; border-radius:18px; max-width:460px; margin:auto; text-align:center; }
+.sa-confirm > svg { background:#6ce3a3; border-radius:50%; margin:auto; padding:6px; }
+.sa-confirm div { background:#e5f8ee; border-radius:12px; padding:12px; }
+.sa-confirm strong { display:block; font-size:21px; overflow-wrap:anywhere; }
+.sa-confirm button { border:1px solid #dedede; }
+.sa-assistant .sa-confirm button:last-of-type { display:none; }
+.sa-assistant [role=alert] { color:#8a2319; font-size:13px; padding:8px; background:#fff4f2; border-radius:8px; }
+.sa-timeline li { display:flex; gap:10px; position:relative; padding-bottom:6px; }
+.sa-timeline li:not(:last-child)::before { content:''; position:absolute; width:1px; background:#ddd; top:16px; bottom:-9px; left:8px; }
+.sa-timeline li span { margin-top:3px; position:relative; display:grid; place-items:center; border-radius:50%; background:#ddd; width:17px; height:17px; flex:none; }
+.sa-timeline [data-stage=completed] span { background:#6ce3a3; }
+.sa-timeline [data-stage=current] span { border:4px solid #347d57; background:white; }
+.sa-timeline small { display:block; color:#666; text-transform:capitalize; }
+@media (max-width:600px) {
+  .sa-assistant { inset:var(--chat-top,0) 0 auto; width:100%; height:var(--chat-height,100dvh); border-radius:0; }
+  .sa-chat-head { gap:5px; padding:calc(12px + env(safe-area-inset-top)) 11px 12px; }
+  .sa-chat-head strong { font-size:14px; }
+  .sa-avatar { width:36px; height:36px; }
+  .sa-content { padding:16px; }
+  .sa-compose { padding:10px 12px calc(12px + env(safe-area-inset-bottom)); }
+  .sa-compose form input, .sa-form :is(input:not([type=checkbox]),textarea,select) { font-size:16px; }
+  .sa-welcome h2 { font-size:22px; }
+  .sa-launcher { width:52px; height:52px; right:14px; }
+  .sa-options button { padding:10px 11px; }
+}
+@media (max-width:360px) { .sa-options button strong {font-size:13px;} .sa-options {gap:7px;} .sa-pair { grid-template-columns:minmax(0,1fr); } .sa-content { padding:12px; } }
+@media (prefers-reduced-motion:reduce) {
+  .sa-assistant[open], .sa-assistant[open][data-visible=false], .sa-launcher, .sa-assistant *, .sa-confirm * { animation:none!important; transition:none!important; }
+}

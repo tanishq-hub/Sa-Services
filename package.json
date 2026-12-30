@@ -4,9 +4,11 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "dev": "vite",
+    "dev": "npm run dev:full",
+    "dev:frontend": "vite",
+    "test": "node --test tests/*.test.mjs",
     "server": "node server/index.mjs",
-    "dev:full": "concurrently \"npm run server\" \"npm run dev\"",
+    "dev:full": "concurrently \"npm run server\" \"npm run dev:frontend\"",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview"
   },

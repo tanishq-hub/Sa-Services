@@ -25,7 +25,7 @@ SA Services is a financial consultancy web platform established in **2018** and 
 - **Multi-Step Service Enquiry (`/apply`):** 5-step validated application & appointment workflow recording structured enquiries into Google Sheets.
 - **Automated Google Sheets Backend (`google-apps-script/Code.gs`, `server/enquiryService.mjs`, `api/enquiries.js`):**
   - Central spreadsheet **SA Service — Customer Enquiries** with automatic monthly tabs (`December 2026`, `January 2027`, etc.) in `Asia/Kolkata` timezone.
-  - Sequential per-month serial numbers (`1, 2, 3...`), persistent unique Enquiry IDs (`SA-YYYYMM-0001`), `#212121`/`#6CE3A3` formatted headers, frozen row 1, filters, status dropdowns with conditional formatting, formula-injection sanitization, rate limiting, honeypot spam protection, and idempotency retry protection.
+  - Sequential per-month serial numbers (`1, 2, 3...`), [service-based tracking IDs](CHATBOT_SETUP.md) such as `SA-HLD01-26`, `#212121`/`#6CE3A3` formatted headers, frozen row 1, filters, status dropdowns with conditional formatting, formula-injection sanitization, rate limiting, honeypot spam protection, and idempotency retry protection.
 
 ---
 
@@ -92,13 +92,13 @@ Copy [.env.example](.env.example) to `.env` in the repository root and set `APPS
 
 ### 3. Run Development Servers
 ```bash
-npm run dev:full   # Starts Express enquiry gateway (:5050) + Vite dev server (:5173)
+npm run dev        # Starts Express (:5050) + Vite (:5173). dev:full also works.
 ```
 
 Or run separately:
 ```bash
 npm run server     # Express enquiry gateway on :5050
-npm run dev        # Vite frontend dev server on :5173
+npm run dev:frontend  # Vite only. Enquiries require the Express process above.
 ```
 
 ### 4. Production Build & Preview

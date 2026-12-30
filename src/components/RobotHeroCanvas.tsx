@@ -41,11 +41,11 @@ function createGroundShadowTexture(): THREE.CanvasTexture {
   return texture;
 }
 
-function StaticRobotFallback() {
+export function StaticRobotFallback({ portrait = false }: { portrait?: boolean }) {
   return (
     <svg
-      viewBox="0 0 240 260"
-      className="w-full h-full p-4"
+      viewBox={portrait ? '48 10 144 144' : '0 0 240 260'}
+      className={portrait ? 'w-full h-full' : 'w-full h-full p-4'}
       role="img"
       aria-label="SA Services Financial Assistant Robot"
     >

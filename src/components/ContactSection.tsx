@@ -1,3 +1,4 @@
+import { TrackingConfirmation } from '../components/TrackingConfirmation';
 import { type FormEvent, useEffect, useRef, useState } from 'react';
 import { CONTACT_INFO, SERVICES } from '../data/consultancy';
 import { useInViewOnce } from '../hooks/useMotion';
@@ -225,14 +226,6 @@ export function ContactSection({
               >
                 {submitting ? 'Submitting...' : 'Submit Enquiry'}
               </button>
-              <a
-                href={CONTACT_INFO.whatsappUrl}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="rounded-full border border-charcoal hover:bg-mint-light text-charcoal px-6 py-3 font-body font-medium text-label-lg transition-all duration-state-change active:scale-[0.98] text-center"
-              >
-                WhatsApp Enquiry
-              </a>
             </div>
 
             {errorMessage && (
@@ -241,21 +234,8 @@ export function ContactSection({
               </p>
             )}
             {confirmedEnquiryId && (
-              <div
-                role="status"
-                className="sa-msg-enter rounded-xl bg-mint-light/70 border border-mint-deep/30 p-4 space-y-1 font-body text-body-sm text-charcoal"
-              >
-                <p className="text-mint-deep">Thank you for connecting with SA Services.</p>
-                <p className="text-text-secondary">
-                  Your enquiry has been received successfully. Our team will get in touch with you
-                  shortly.
-                </p>
-                <p className="tabular-nums">
-                  Your Enquiry Reference:{' '}
-                  <span className="text-mint-deep">{confirmedEnquiryId}</span>
-                </p>
-              </div>
-            )}
+              <TrackingConfirmation id={confirmedEnquiryId} />
+          )}
           </form>
         </Reveal>
       </div>
@@ -273,9 +253,6 @@ export function ContactSection({
         </ImageReveal>
         <Reveal active={inView} delayMs={320} durationMs={650} y={10}>
           <div className="bg-pure-white border border-border-subtle rounded-2xl p-5 md:p-6 space-y-2 font-body text-body-sm text-text-secondary">
-            <p>
-              <strong className="text-charcoal">Telephone:</strong> {CONTACT_INFO.phone}
-            </p>
             <p className="break-all">
               <strong className="text-charcoal">Email:</strong> {CONTACT_INFO.email}
             </p>

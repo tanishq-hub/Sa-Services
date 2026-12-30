@@ -7,6 +7,7 @@ import {
   AnimatedSectionLabel,
   Reveal,
 } from './Motion';
+import { openAssistant } from '../utils/assistant';
 import { Navbar } from './Navbar';
 import { RobotHeroCanvas } from './RobotHeroCanvas';
 
@@ -133,12 +134,13 @@ export function HeroSection({ onOpenAssistant, introReady = true }: HeroSectionP
               aria-hidden="true"
             />
           </Link>
-          <a
-            href="#contact"
+          <button
+            type="button"
+            onClick={() => openAssistant('consultation')}
             className="w-full sm:w-auto h-11 px-6 rounded-full border border-charcoal text-charcoal hover:bg-mint-light inline-flex items-center justify-center font-body font-medium text-label-lg transition-colors duration-state-change active:scale-[0.98] whitespace-nowrap"
           >
             Speak to a Consultant
-          </a>
+          </button>
         </Reveal>
 
         {/* Mobile Supporting Details */}

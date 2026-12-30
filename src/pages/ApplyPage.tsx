@@ -1,6 +1,7 @@
+import { TrackingConfirmation } from '../components/TrackingConfirmation';
 import { useState } from 'react';
 import { Link, useSearchParams } from 'react-router-dom';
-import { ArrowLeft, ArrowRight, CheckCircle2, ShieldAlert } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ShieldAlert } from 'lucide-react';
 import { PageShell } from '../components/PageShell';
 import { SERVICES } from '../data/consultancy';
 import {
@@ -449,25 +450,8 @@ export function ApplyPage() {
         {/* Step 5: Confirmed (Only shown after genuine Google Sheets backend confirmation) */}
         {step === 5 && confirmedRef && (
           <div key="apply-step-5" className="sa-step-enter text-center py-6 space-y-4">
-            <div className="w-14 h-14 rounded-full bg-mint-light text-mint-deep inline-flex items-center justify-center mx-auto">
-              <CheckCircle2 className="w-8 h-8" />
-            </div>
-            <h2 className="font-headline text-headline-md text-charcoal">
-              Thank you for connecting with SA Services.
-            </h2>
-            <p className="font-body text-body-md text-text-secondary max-w-md mx-auto">
-              Your enquiry has been received successfully. Our team will get in touch with you
-              shortly.
-            </p>
-            <div className="inline-block bg-charcoal text-pure-white rounded-xl px-6 py-4">
-              <span className="block font-body text-label-sm text-pure-white/70">
-                Your Enquiry Reference
-              </span>
-              <span className="font-body font-semibold text-headline-md-mobile text-mint-primary tracking-wider tabular-nums">
-                {confirmedRef.referenceNumber}
-              </span>
-            </div>
-            <div className="pt-4 flex flex-wrap justify-center gap-3">
+<TrackingConfirmation id={confirmedRef.referenceNumber} />
+                      <div className="pt-4 flex flex-wrap justify-center gap-3">
               <Link
                 to="/tools"
                 className="rounded-full bg-charcoal text-pure-white px-6 py-3 font-body text-label-lg"

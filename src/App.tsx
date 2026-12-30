@@ -134,7 +134,7 @@ export function App() {
               }
             />
             <Route path="/services/:slug" element={<ServiceDetailPage />} />
-            <Route path="/tools" element={<ToolsHubPage />} />
+            <Route path="/tools" element={<ToolsHubPage key={location.search} />} />
             <Route path="/eligibility" element={<EligibilityCheckerPage />} />
             <Route path="/compare" element={<CompareLendersPage />} />
             <Route path="/finder" element={<ProductFinderPage />} />
